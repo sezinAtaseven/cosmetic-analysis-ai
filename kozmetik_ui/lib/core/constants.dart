@@ -2,7 +2,7 @@
 
 class AppConstants {
   // API Base URL'leri
-  static const String apiBaseUrlAndroid = 'http://127.0.0.1:8000';
+  static const String apiBaseUrlAndroid = 'http://192.168.1.113:8000';
   static const String apiBaseUrlIos = 'http://localhost:8000';
   static const String apiBaseUrl = apiBaseUrlAndroid; // Varsayılan: Android
 
