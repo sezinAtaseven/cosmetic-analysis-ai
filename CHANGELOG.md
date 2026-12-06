@@ -6,3 +6,7 @@
 - README güncellendi. Mevcut teknoloji yığını, yerel kurulum ve V2 hedefleri ayrıldı.
 - JWT imzalama anahtarı zorunlu ortam değişkenine taşındı. Örnek ortam dosyasına boş yapılandırma alanı eklendi.
 - Yerel SQLite veritabanı, Python önbellekleri ve makineye özel editör ayarı Git takibinden çıkarıldı. Yerel kopyalar korundu.
+
+- Erişimi kısıtlı, şifreli ve geri çözülebilir yerel Git ve SQLite yedekleri doğrulandı.
+- Ayrı kopyada Git geçmişinden SQLite dosyaları, eski JWT anahtarı ve derlenmiş Python önbellekleri ayıklandı. Temiz master ve develop/v2 dalları yerelde doğrulandı.
+- Geçici SQLite ile kimlik doğrulama, anahtar rotasyonu, profil ve analiz regresyonları çalıştırıldı. Dolu tarama geçmişindeki mevcut Pydantic uyumsuzluğu yeniden üretildi.
