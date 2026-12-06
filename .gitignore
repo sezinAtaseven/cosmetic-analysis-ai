@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.tox/
+.nox/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+
+# Local environment and data
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.log
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+key.properties
+
+# Developer and machine settings
+.vscode/
+.idea/
+*.iml
+*.user
+local.properties
+.DS_Store
+Thumbs.db
+
+# Flutter and platform build outputs
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+dist/
+coverage/
+.gradle/
+.kotlin/
+.cxx/
+DerivedData/
+Pods/
+.symlinks/
+xcuserdata/
+
+# Java build outputs
+target/
+out/
+*.class

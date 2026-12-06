@@ -1,9 +1,10 @@
 """
 Kimlik doğrulama yardımcıları.
-Şifre hash'leme (bcrypt) ve JWT token işlemleri.
+Şifre hash'leme (sha256_crypt) ve JWT token işlemleri.
 """
 
 from datetime import datetime, timedelta, timezone
+import os
 from typing import Optional
 
 from fastapi import Depends, HTTPException, status
@@ -18,7 +19,9 @@ from schemas import TokenData
 
 # ─── Yapılandırma ────────────────────────────────────────────────
 
-SECRET_KEY = __import__("os").environ["JWT_SECRET_KEY"]
+SECRET_KEY = os.environ.get("JWT_SECRET_KEY", "")
+if len(SECRET_KEY.strip().encode("utf-8")) < 32:
+    raise RuntimeError("JWT_SECRET_KEY must contain at least 32 UTF-8 bytes.")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
