@@ -47,3 +47,9 @@ Mevcut istemci [constants.dart](kozmetik_ui/lib/core/constants.dart) içindeki g
 ## Geliştirme
 
 [AGENTS.md](AGENTS.md) aşama kapsamını, test ve commit kurallarını açıklar. Geçmişteki hassas veri giderilene ve kullanıcı onay verene kadar GitHub'a push yapılmaz.
+
+## V2 yayınlama planı
+
+Flutter Web ve Cloudflare Pages, Spring Boot ve Render, PostgreSQL ve Neon ile GitHub Actions planlanan yayınlama seçenekleridir. Ayrıntılar [yol haritasında](ROADMAP.md) yer alır.
+
+Mevcut Python backend'inde kayıt içeren tarama geçmişi Pydantic v2 uyumsuzluğu nedeniyle hata verebilir. Ayrıntılar [teknik incelemede](docs/TECHNICAL_AUDIT.md) yer alır.

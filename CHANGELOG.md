@@ -10,3 +10,6 @@
 - Erişimi kısıtlı, şifreli ve geri çözülebilir yerel Git ve SQLite yedekleri doğrulandı.
 - Ayrı kopyada Git geçmişinden SQLite dosyaları, eski JWT anahtarı ve derlenmiş Python önbellekleri ayıklandı. Temiz master ve develop/v2 dalları yerelde doğrulandı.
 - Geçici SQLite ile kimlik doğrulama, anahtar rotasyonu, profil ve analiz regresyonları çalıştırıldı. Dolu tarama geçmişindeki mevcut Pydantic uyumsuzluğu yeniden üretildi.
+
+- GitHub'daki master ucu kontrol edildi. Önceki uzak SHA ve aktif dağıtımlarda kullanılan JWT anahtarı doğrulanamadığından senkronizasyon beklemeye alındı.
+- V2 için Flutter Web, Cloudflare Pages, Spring Boot, Render, PostgreSQL, Neon ve GitHub Actions planlanan yayınlama seçenekleri olarak belgelendi.

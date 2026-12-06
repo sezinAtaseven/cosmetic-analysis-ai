@@ -13,3 +13,20 @@ Her aşamada ilgili testler çalıştırılır, README ve değişiklik günlüğ
 ## Yerel geçmiş temizliği
 
 Şifreli yedek ve iki temiz dal doğrulandı. SQLite dosyaları, eski JWT anahtarı ve anahtarı içeren Python önbellekleri temiz geçmişten çıkarıldı. Özgün çalışma kopyası korundu. GitHub senkronizasyonundan önce uzak referanslar yeniden kontrol edilmeli ve eski anahtarı kullanmış dağıtımlar varsa rotasyon durumu doğrulanmalı.
+
+## GitHub senkronizasyonu
+
+GitHub'daki `master` ucu 6 Aralık 2026'da kontrol edildi. Önceki incelemede kaydedilen uzak commit kimliğiyle karşılaştırma ve eski JWT anahtarının aktif dağıtımlarda kullanılmadığının doğrulanması bekleniyor. Bu kontroller tamamlanana kadar dal gönderimi ve GitHub'dan temiz klon doğrulaması beklemede.
+
+Dolu tarama geçmişindeki Pydantic v2 uyumsuzluğu bilinen açık sorundur. Tarama geçmişi sözleşmesi ve regresyon testleri Java/Spring Boot geçişinde ele alınacak.
+
+## Planlanan yayınlama seçenekleri
+
+| Alan | Değerlendirilecek seçenek |
+|---|---|
+| Web istemcisi | Flutter Web derlemesinin Cloudflare Pages üzerinde yayınlanması |
+| Backend | Spring Boot servisinin Render üzerinde çalıştırılması |
+| Veritabanı | PostgreSQL için Neon kullanılması |
+| Otomasyon | GitHub Actions ile test, derleme ve yayın akışları |
+
+Bu seçeneklerin seçimi ve kurulumları V2 yayınlama planında değerlendirilecek.
