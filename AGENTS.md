@@ -10,3 +10,11 @@
 - Gizli anahtarları, gerçek kullanıcı verilerini ve yerel veritabanlarını GitHub'a gönderme. Terminal çıktısına ve dokümantasyona hassas değer yazma.
 - Push öncesi test sonuçlarını, staged değişiklikleri, izlenen dosyaları ve gönderilecek commit geçmişini güvenlik açısından kontrol et.
 - Geçmişteki hassas veri giderilene ve kullanıcı açıkça onay verene kadar push yapma.
+
+## README dil kuralları
+
+- README.md dosyasının tamamını doğal, B1-B2 düzeyinde İngilizce yaz.
+- Kısa ve açık cümleler kullan. Teknik terimleri gerektiğinde kullan.
+- Abartılı, akademik veya kalıplaşmış tanıtım dilinden ve emojilerden kaçın.
+- Tamamlanan özellikleri ve planlanan özellikleri ayrı göster.
+- Geliştirme raporlarını Türkçe sun.

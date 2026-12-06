@@ -1,40 +1,66 @@
 # Cosmetic Analysis
 
-Kozmetik ürün etiketlerini tarayan ve INCI içeriklerini kullanıcı profiline göre değerlendiren uygulama. Mevcut analiz, katalog verisi ve sabit kurallarla çalışır. Sonuçlar katalog kapsamına ve OCR kalitesine bağlıdır.
+Cosmetic Analysis reads cosmetic product labels and checks ingredients against a catalog. The existing mobile app uses Google ML Kit to read labels. Its results depend on the quality of the scan and the catalog.
 
-| Alan | Mevcut uygulama | V2 hedefi |
+## Project status
+
+| Area | Available today | Planned for V2 |
 |---|---|---|
-| Backend | Python, FastAPI, SQLAlchemy ve Pydantic | Java ve Spring Boot |
-| Arayüz | Flutter, Dart ve Riverpod | Flutter korunarak UI/UX, erişilebilirlik ve insan-bilgisayar etkileşimi yeniden ele alınacak |
-| Veritabanı | Yerel SQLite | PostgreSQL ve sürümlü veri geçişleri |
-| Analiz | Cihazda Google ML Kit OCR, JSON katalogları ve kurallı puanlama | Bilimsel kaynakları ve eşleşme belirsizliğini gösteren açıklanabilir motor |
+| Backend | The existing Python API and a separate Java 17 Spring Boot API | Account features with Spring Security and a new analysis service |
+| Data | SQLite for the Python API. PostgreSQL, Spring Data JPA, and Flyway for the Java API | Import reviewed catalog data with clear source records |
+| Client | Flutter mobile app connected to the Python API | Flutter Mobile and Flutter Web connected to the Java API |
+| Analysis | Rule-based checks using local JSON catalogs | Explain matches and show when the evidence is uncertain |
 
-V2, bilinmeyen içerikler için kesin güvenlik iddiaları üretmeyecek. Geliştirme sırası [ROADMAP.md](ROADMAP.md), değişiklikler [CHANGELOG.md](CHANGELOG.md) ve bilinen sorunlar [teknik inceleme](docs/TECHNICAL_AUDIT.md) dosyasında yer alır.
+## Run the V2 Java backend
 
-## Mevcut uygulamayı yerelde çalıştırma
+Install a Java 17 JDK and PostgreSQL. The Maven Wrapper downloads Maven and the project dependencies on the first run.
 
-Git, Python 3.12, Flutter 3.38.4 veya üzeri ve Dart 3.10.8 ile uyumlu bir Flutter SDK gerekir. Android geliştirme için ayrıca Android SDK ve JDK 17 gerekir. iOS için macOS ve Xcode gerekir. OCR akışı Google ML Kit üzerinden mobil platformları hedefler.
+Create an empty PostgreSQL database and a login role that owns it. For tests, use a separate empty database and a dedicated role. See the [database guide](docs/DATABASE.md) for setup details.
 
-### Backend
+Set these variables in the shell that starts the app or runs the tests.
 
-PowerShell ile depo kökünden başlayın.
+| Variable | Value |
+|---|---|
+| `DB_URL` | JDBC URL for the selected database, such as `jdbc:postgresql://127.0.0.1:5432/cosmetic_analysis` |
+| `DB_USERNAME` | PostgreSQL login role |
+| `DB_PASSWORD` | Password for that role |
+| `SERVER_ADDRESS` | Optional. Defaults to `127.0.0.1`. |
+| `SERVER_PORT` | Optional. Defaults to `8080`. |
+
+The [environment example](.env.example) lists the variable names. Set the password through your shell or a secret manager. Spring Boot reads the process environment. It does not load the example file.
+
+Run the build and tests from the repository root. Point `DB_URL` to your test database for this step.
 
 ```powershell
-git clone https://github.com/sezinAtaseven/cosmetic-analysis-ai.git
-cd cosmetic-analysis-ai/backend
+cd backend-java
+.\mvnw.cmd clean verify
+```
+
+To start the app, point the database variables to your development database and run the following command in `backend-java`.
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+On Linux and macOS, use `./mvnw` in both commands. Flyway applies the schema on startup. Open `http://127.0.0.1:8080/api/health` to check that the HTTP server is running. It returns HTTP 200 and `{"status":"UP"}`.
+
+## Run the existing mobile app
+
+Use Python 3.12 and a Flutter SDK compatible with Dart 3.10.8, such as Flutter 3.38.4. For Android, install the Android SDK and JDK 17. For iOS, use macOS and Xcode.
+
+From the repository root, start the Python API in PowerShell.
+
+```powershell
+cd backend
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 $env:JWT_SECRET_KEY = (& .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))")
 .\.venv\Scripts\python.exe -m uvicorn main:app
 ```
 
-Örnekteki atama, geçerli PowerShell oturumunda yeni bir yerel anahtar üretir. Anahtar en az 32 UTF-8 baytı olmalı. Oturumlar arasında aynı token'ların çalışması gerekiyorsa anahtarı korumalı bir yapılandırma üzerinden backend işlemine aktarın. Kök dizindeki `.env.example` değişken adını belgeler. Düz `uvicorn` komutu `.env` dosyasını otomatik yüklemez.
+This command creates a fresh signing key for the current session. The API needs a key of at least 32 UTF-8 bytes. Store a key securely if tokens need to work across restarts. Open `http://127.0.0.1:8000/docs` for the API docs. The API uses SQLite in its working directory.
 
-API belgeleri yerelde `http://127.0.0.1:8000/docs` adresindedir. SQLite dosyası backend çalışma dizininde oluşturulur. Mevcut bir yerel veritabanı varsa aynı dosya kullanılır.
-
-### Flutter
-
-Ayrı bir terminalde depo kökünden çalıştırın.
+In another terminal, run Flutter from the repository root.
 
 ```powershell
 cd kozmetik_ui
@@ -42,26 +68,10 @@ flutter pub get
 flutter run
 ```
 
-Mevcut istemci [constants.dart](kozmetik_ui/lib/core/constants.dart) içindeki geliştirme API adresini kullanır. Adres ve backend dinleme arayüzü seçilen cihazdan erişilebilir olmalıdır. Yerel adres ayarlarını commit'e dahil etmeyin. iOS kamera/galeri izinleri ve platforma göre ağ ayarları için teknik incelemedeki açık maddelere bakın.
+The client reads the API address from [constants.dart](kozmetik_ui/lib/core/constants.dart). Make sure the device can reach that address. Keep local address changes out of Git. The existing OCR flow targets mobile devices. A Pydantic v2 issue can break scan history when it contains records. See the [technical review](docs/TECHNICAL_AUDIT.md) for details.
 
-## Geliştirme
+## Roadmap and deployment
 
-[AGENTS.md](AGENTS.md) aşama kapsamını, test ve commit kurallarını açıklar. Geçmişteki hassas veri giderilene ve kullanıcı onay verene kadar GitHub'a push yapılmaz.
+The [roadmap](ROADMAP.md) lists the next steps. Planned options include Cloudflare Pages for Flutter Web, Render for Spring Boot, Neon for PostgreSQL, and GitHub Actions for builds and deployment.
 
-## V2 Java backend
-
-Java 17 JDK ile depo kökünden çalıştırın. Maven Wrapper ilk çalıştırmada Maven dağıtımını ve bağımlılıkları indirir.
-
-```powershell
-cd backend-java
-.\mvnw.cmd clean verify
-.\mvnw.cmd spring-boot:run
-```
-
-Linux ve macOS için aynı komutlarda `./mvnw` kullanın. Uygulama başladıktan sonra `http://127.0.0.1:8080/api/health` adresi HTTP 200 ve `{"status":"UP"}` döndürür. Dinleme adresi ve port `SERVER_ADDRESS` ve `SERVER_PORT` ortam değişkenleriyle ayarlanabilir. Mimari ve aşama kapsamı [ARCHITECTURE.md](docs/ARCHITECTURE.md) dosyasındadır.
-
-## V2 yayınlama planı
-
-Flutter Web ve Cloudflare Pages, Spring Boot ve Render, PostgreSQL ve Neon ile GitHub Actions planlanan yayınlama seçenekleridir. Ayrıntılar [yol haritasında](ROADMAP.md) yer alır.
-
-Mevcut Python backend'inde kayıt içeren tarama geçmişi Pydantic v2 uyumsuzluğu nedeniyle hata verebilir. Ayrıntılar [teknik incelemede](docs/TECHNICAL_AUDIT.md) yer alır.
+See the [architecture](docs/ARCHITECTURE.md), [database guide](docs/DATABASE.md), [changelog](CHANGELOG.md), and [development rules](AGENTS.md) for more details.

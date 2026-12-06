@@ -24,7 +24,9 @@ Dolu tarama geçmişindeki Pydantic v2 uyumsuzluğu bilinen açık sorundur. Tar
 
 Java 17, Spring Boot ve Maven Wrapper ile ayrı backend projesi oluşturuldu. Sağlık endpoint’i, ortak HTTP hata yanıtı, ortam değişkenli yapılandırma ve JUnit testleri bu temelin kapsamındadır. Katmanlar ve modül sınırları [mimari belgede](docs/ARCHITECTURE.md) açıklanır.
 
-Sonraki backend aşamaları PostgreSQL, Spring Data JPA ve Flyway entegrasyonunu, Spring Security ile kimlik doğrulamasını ve analiz motorunu kapsar. Flutter Mobile ve Flutter Web entegrasyonu, REST sözleşmesi üzerinden ilerleyecek.
+PostgreSQL bağlantısı, Spring Data JPA ve Flyway entegrasyonu eklendi. Altı tablo, ilk iki migration, repository sorguları ve eski JSON katalogları için aktarım planı [veritabanı belgesinde](docs/DATABASE.md) yer alır.
+
+Sonraki backend aşamaları incelenmiş katalog aktarımını, Spring Security ile kimlik doğrulamasını ve analiz motorunu kapsar. Flutter Mobile ve Flutter Web entegrasyonu REST sözleşmesi üzerinden ilerleyecek.
 
 ## Planlanan yayınlama seçenekleri
 

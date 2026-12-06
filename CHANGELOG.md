@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- Java backend'e PostgreSQL, Spring Data JPA ve Flyway eklendi. Altı tablo için iki migration, JPA eşlemeleri ve gerçek PostgreSQL repository testleri hazırlandı.
+- Veritabanı ilişkileri, veri minimizasyonu ve eski JSON kataloglarının aktarım planı belgelendi. README sade İngilizceye çevrildi ve dil kuralları AGENTS.md dosyasına eklendi.
+
 - V2 için Java 17, Spring Boot 4.2.0 ve Maven Wrapper tabanlı `backend-java` projesi eklendi. Sağlık endpoint’i, ortak Problem Details yanıtları ve ortam değişkenli yapılandırma hazırlandı.
 - Sağlık endpoint’i ve hata yanıtları için JUnit HTTP entegrasyon testleri ve V2 mimari belgesi eklendi.
 
