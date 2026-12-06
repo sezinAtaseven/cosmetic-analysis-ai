@@ -16,7 +16,7 @@ Her aşamada ilgili testler çalıştırılır, README ve değişiklik günlüğ
 
 ## GitHub senkronizasyonu
 
-GitHub'daki `master` ucu 6 Aralık 2026'da kontrol edildi. Önceki incelemede kaydedilen uzak commit kimliğiyle karşılaştırma ve eski JWT anahtarının aktif dağıtımlarda kullanılmadığının doğrulanması bekleniyor. Bu kontroller tamamlanana kadar dal gönderimi ve GitHub'dan temiz klon doğrulaması beklemede.
+GitHub senkronizasyonu 6 Aralık 2026'da tamamlandı. Önceki uzak `master` SHA'sı eşleşti. Proje sahibi, eski JWT anahtarını kullanan aktif dağıtım bulunmadığını doğruladı. `master` SHA kontrollü lease ile güncellendi. `develop/v2` normal gönderimle yayımlandı ve upstream bağlantısı kuruldu. İki dalın ucu GitHub'dan alınan temiz klonda doğrulandı.
 
 Dolu tarama geçmişindeki Pydantic v2 uyumsuzluğu bilinen açık sorundur. Tarama geçmişi sözleşmesi ve regresyon testleri Java/Spring Boot geçişinde ele alınacak.
 

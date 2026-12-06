@@ -13,3 +13,4 @@
 
 - GitHub'daki master ucu kontrol edildi. Önceki uzak SHA ve aktif dağıtımlarda kullanılan JWT anahtarı doğrulanamadığından senkronizasyon beklemeye alındı.
 - V2 için Flutter Web, Cloudflare Pages, Spring Boot, Render, PostgreSQL, Neon ve GitHub Actions planlanan yayınlama seçenekleri olarak belgelendi.
+- Uzak master SHA'sı önceki kayıtla eşleşti ve proje sahibi aktif dağıtım bulunmadığını doğruladı. Temiz master SHA kontrollü lease ile güncellendi. develop/v2 yayımlandı, upstream kuruldu ve iki dal temiz klonda doğrulandı.
