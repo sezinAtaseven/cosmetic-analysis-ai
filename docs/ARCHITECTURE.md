@@ -2,7 +2,7 @@
 
 ## Çalışma modeli
 
-Java 17 ve Spring Boot 4.2.0 ile geliştirilen backend, tek bir çalıştırılabilir Maven artefaktı olarak dağıtılan modüler monolittir. Flutter Mobile ve Flutter Web aynı JSON REST API sözleşmesini kullanacak. Modüller iş alanlarına göre ayrılır. Her modül, ihtiyaç duyduğu katmanları kendi paketi altında oluşturur. Maven Wrapper 3.3.4, Maven 3.10.2 dağıtımını ve SHA-256 özetini sabitler.
+Java 17 ve Spring Boot 4.2.0 ile geliştirilen backend, tek bir çalıştırılabilir Maven artefaktı olarak dağıtılan modüler monolittir. Flutter Mobile ve Flutter Web aynı Java JSON REST API sözleşmesini kullanır. Mobil OCR cihazda çalışır. Web, manuel metin girişi kullanır. [Arayüz kılavuzu](UI_UX.md) Modüller iş alanlarına göre ayrılır. Her modül, ihtiyaç duyduğu katmanları kendi paketi altında oluşturur. Maven Wrapper 3.3.4, Maven 3.10.2 dağıtımını ve SHA-256 özetini sabitler.
 
 Spring Web MVC HTTP katmanını sağlar. PostgreSQL ilişkisel veriyi tutar. Spring Data JPA kalıcılık katmanını sağlar ve Flyway şemayı sürümler. Hibernate açılışta şemayı doğrular. Katalog, kullanıcı ve tarama geçmişi kendi entity ve repository paketlerinde yer alır. Şema ve aktarım planı [DATABASE.md](DATABASE.md) dosyasındadır. Spring Security, kimlik doğrulama ve yetkilendirme aşamasında eklenecek.
 

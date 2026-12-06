@@ -28,7 +28,7 @@ PostgreSQL bağlantısı, Spring Data JPA ve Flyway entegrasyonu eklendi. Altı 
 
 Java analiz motoru ve üyelik gerektirmeyen `POST /api/v1/analysis` hazır. Eski JSON kataloğu tekrar çalıştırılabilir komutla yükleniyor. Ayrıştırma, eşleştirme, veri kapsamı ve kaynak sınırları [analiz belgesinde](docs/ANALYSIS_ENGINE.md) açıklanır.
 
-Sonraki aşamalar bilimsel kaynakların incelenmesi, eşleşmeyen katalog kayıtlarının çözülmesi ve Spring Security ile kimlik doğrulamasını kapsar. Flutter Mobile ve Flutter Web entegrasyonu REST sözleşmesi üzerinden ilerleyecek.
+Sonraki aşamalar bilimsel kaynakların incelenmesi, eşleşmeyen katalog kayıtlarının çözülmesi ve Spring Security ile kimlik doğrulamasını kapsar. Flutter Mobile ve Flutter Web, Java REST sözleşmesini kullanıyor. Manuel giriş, mobil OCR düzeltme, kaynak detayı ve aday doğrulama akışları hazır. Fiziksel cihazla kamera, galeri ve ekran okuyucu kontrolleri bekliyor. Web’de manuel giriş kullanılıyor. [Arayüz kılavuzu](docs/UI_UX.md)
 
 ## Planlanan yayınlama seçenekleri
 

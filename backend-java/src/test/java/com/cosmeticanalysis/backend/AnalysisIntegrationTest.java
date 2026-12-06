@@ -17,12 +17,13 @@ import org.springframework.web.context.WebApplicationContext;
 import tools.jackson.databind.json.JsonMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
+@SpringBootTest(properties = "ANALYSIS_WEB_ORIGIN=http://localhost:7357")
 @Transactional
 class AnalysisIntegrationTest {
 
@@ -37,6 +38,22 @@ class AnalysisIntegrationTest {
     @BeforeEach
     void setUp() {
         mvc = MockMvcBuilders.webAppContextSetup(context).build();
+    }
+
+    @Test
+    void permitsAnalysisPreflightOnlyFromTheConfiguredWebOrigin() throws Exception {
+        mvc.perform(options("/api/v1/analysis")
+                .header("Origin", "http://localhost:7357")
+                .header("Access-Control-Request-Method", "POST")
+                .header("Access-Control-Request-Headers", "content-type"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:7357"))
+                .andExpect(header().doesNotExist("Access-Control-Allow-Credentials"));
+
+        mvc.perform(options("/api/v1/analysis")
+                .header("Origin", "https://other.example")
+                .header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isForbidden());
     }
 
     @Test

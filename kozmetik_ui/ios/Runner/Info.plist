@@ -5,7 +5,11 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Kozmetik Ui</string>
+	<string>Cosmetic Analysis</string>
+	<key>NSCameraUsageDescription</key>
+	<string>İçerik etiketinin fotoğrafını çekmek için kamera kullanılır.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>İçerik etiketi fotoğrafını galeriden seçmek için erişim kullanılır.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

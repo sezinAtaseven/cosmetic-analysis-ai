@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- Flutter Material 3 arayüzü Java analiz API’sine bağlandı. Üyeliksiz manuel giriş, mobil etiket tarama, OCR düzeltme, sonuç, kaynak detayı ve aday doğrulama ekranları eklendi.
+- Web için manuel giriş, yapılandırılabilir API adresi ve analiz rotasına özel CORS ayarı eklendi. Klavye, büyük metin ve temel erişilebilirlik kontrolleri widget testlerine alındı.
+
 - Üyelik gerektirmeyen Java analiz API'si eklendi. Tam ad ve takma ad eşleşmeleri, kullanıcı doğrulaması gerektiren OCR adayları, kapsam ve katalog kaynak bilgileri döndürülüyor.
 - Flyway V3 ve tekrar çalıştırılabilir katalog aktarımı eklendi. Eski veri doğrulanmamış olarak işaretleniyor ve çözülemeyen ürün bileşenleri ayrı raporlanıyor.
 - Ayrıştırma, eşleştirme, yanlış hassasiyet bildirimi, istek sınırları ve gerçek PostgreSQL aktarımı için regresyon testleri eklendi.

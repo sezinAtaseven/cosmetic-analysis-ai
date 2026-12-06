@@ -30,6 +30,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   google_fonts: ^6.2.1  # Zarif fontlar için
   font_awesome_flutter: ^10.7.0 # Fiyonk, kalp gibi ikonlar için
 

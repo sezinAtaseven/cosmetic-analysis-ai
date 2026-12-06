@@ -1,6 +1,6 @@
 # Cosmetic Analysis
 
-Cosmetic Analysis reads cosmetic product labels and checks ingredients against a catalog. The existing mobile app uses Google ML Kit to read labels. Its results depend on the quality of the scan and the catalog.
+Cosmetic Analysis reads cosmetic product labels and checks ingredients against a catalog. The Android and iOS app uses Google ML Kit to read labels. The web app accepts typed or pasted text. Its results depend on the quality of the scan and the catalog.
 
 ## Project status
 
@@ -8,7 +8,7 @@ Cosmetic Analysis reads cosmetic product labels and checks ingredients against a
 |---|---|---|
 | Backend | The existing Python API and a Java 17 Spring Boot API with ingredient analysis | Account features with Spring Security |
 | Data | SQLite for Python. PostgreSQL and Flyway for Java, with an optional import of the old catalog | Add reviewed ingredient sources and resolve missing catalog names |
-| Client | Flutter mobile app connected to the Python API | Flutter Mobile and Flutter Web connected to the Java API |
+| Client | Flutter Mobile and Flutter Web use the Java API without an account | Improve the mobile flow after device testing |
 | Analysis | The Java API returns exact matches, alias matches, and possible spelling matches | Expand the catalog with reviewed sources and test more label examples |
 
 ## Run the V2 Java backend
@@ -26,6 +26,7 @@ Set these variables in the shell that starts the app or runs the tests.
 | `DB_PASSWORD` | Password for that role |
 | `SERVER_ADDRESS` | Optional. Defaults to `127.0.0.1`. |
 | `SERVER_PORT` | Optional. Defaults to `8080`. |
+| `ANALYSIS_WEB_ORIGIN` | Exact web app origin, such as `http://localhost:7357`. Leave it empty when both apps use the same origin. |
 
 The [environment example](.env.example) lists the variable names. Set the password through your shell or a secret manager. Spring Boot reads the process environment. It does not load the example file.
 
@@ -62,9 +63,32 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8080/api/v1/analysis -Conte
 
 The response shows matches, names that need review, and unmatched names. It also lists the source and its review status. A spelling suggestion needs your confirmation. The API gives no product safety score and does not store label text or sensitivity names. See the [analysis guide](docs/ANALYSIS_ENGINE.md) for the full request and response format.
 
-## Run the existing mobile app
+## Open the Flutter app
 
-Use Python 3.12 and a Flutter SDK compatible with Dart 3.10.8, such as Flutter 3.38.4. For Android, install the Android SDK and JDK 17. For iOS, use macOS and Xcode.
+Use a Flutter SDK with Dart 3.10.8, such as Flutter 3.38.9. Set `ANALYSIS_WEB_ORIGIN` before starting the Java API in PowerShell.
+
+```powershell
+$env:ANALYSIS_WEB_ORIGIN = 'http://localhost:7357'
+.\mvnw.cmd spring-boot:run
+```
+
+From the repository root, open a second terminal and run the web app.
+
+```powershell
+cd kozmetik_ui
+flutter pub get
+flutter run -d chrome --web-hostname localhost --web-port 7357 --dart-define=ANALYSIS_API_URL=http://localhost:8080
+```
+
+Choose **İçerik gir** to open manual entry. Web photo scanning is still pending. The app uses the catalog in the database connected to Java. Run the catalog import on your development database to see matches. Test imports only affect the test database.
+
+Use `flutter devices` to find a mobile target. Start it with `flutter run -d <device> --dart-define=ANALYSIS_API_URL=<api-url>`. Use an API address the device can reach. Android needs the Android SDK and JDK 17. iOS needs macOS and Xcode. To run the checks, use `flutter analyze`, `flutter test`, and `flutter build web --release`.
+
+See the [UI and accessibility guide](docs/UI_UX.md) for the screen flows and current device test limits.
+
+## Run the legacy Python API
+
+Use Python 3.12 to run the legacy API.
 
 From the repository root, start the Python API in PowerShell.
 
@@ -78,15 +102,7 @@ $env:JWT_SECRET_KEY = (& .\.venv\Scripts\python.exe -c "import secrets; print(se
 
 This command creates a fresh signing key for the current session. The API needs a key of at least 32 UTF-8 bytes. Store a key securely if tokens need to work across restarts. Open `http://127.0.0.1:8000/docs` for the API docs. The API uses SQLite in its working directory.
 
-In another terminal, run Flutter from the repository root.
-
-```powershell
-cd kozmetik_ui
-flutter pub get
-flutter run
-```
-
-The client reads the API address from [constants.dart](kozmetik_ui/lib/core/constants.dart). Make sure the device can reach that address. Keep local address changes out of Git. The existing OCR flow targets mobile devices. A Pydantic v2 issue can break scan history when it contains records. See the [technical review](docs/TECHNICAL_AUDIT.md) for details.
+A Pydantic v2 issue can break scan history when it contains records. See the [technical review](docs/TECHNICAL_AUDIT.md) for details.
 
 ## Roadmap and deployment
 
