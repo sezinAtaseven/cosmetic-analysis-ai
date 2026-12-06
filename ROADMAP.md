@@ -20,6 +20,12 @@ GitHub senkronizasyonu 6 Aralık 2026'da tamamlandı. Önceki uzak `master` SHA'
 
 Dolu tarama geçmişindeki Pydantic v2 uyumsuzluğu bilinen açık sorundur. Tarama geçmişi sözleşmesi ve regresyon testleri Java/Spring Boot geçişinde ele alınacak.
 
+## V2 Java backend temeli
+
+Java 17, Spring Boot ve Maven Wrapper ile ayrı backend projesi oluşturuldu. Sağlık endpoint’i, ortak HTTP hata yanıtı, ortam değişkenli yapılandırma ve JUnit testleri bu temelin kapsamındadır. Katmanlar ve modül sınırları [mimari belgede](docs/ARCHITECTURE.md) açıklanır.
+
+Sonraki backend aşamaları PostgreSQL, Spring Data JPA ve Flyway entegrasyonunu, Spring Security ile kimlik doğrulamasını ve analiz motorunu kapsar. Flutter Mobile ve Flutter Web entegrasyonu, REST sözleşmesi üzerinden ilerleyecek.
+
 ## Planlanan yayınlama seçenekleri
 
 | Alan | Değerlendirilecek seçenek |

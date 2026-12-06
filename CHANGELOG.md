@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- V2 için Java 17, Spring Boot 4.2.0 ve Maven Wrapper tabanlı `backend-java` projesi eklendi. Sağlık endpoint’i, ortak Problem Details yanıtları ve ortam değişkenli yapılandırma hazırlandı.
+- Sağlık endpoint’i ve hata yanıtları için JUnit HTTP entegrasyon testleri ve V2 mimari belgesi eklendi.
+
 - Cosmetic Analysis 2.0 yol haritası, geliştirme kuralları ve teknik inceleme özeti eklendi.
 - README güncellendi. Mevcut teknoloji yığını, yerel kurulum ve V2 hedefleri ayrıldı.
 - JWT imzalama anahtarı zorunlu ortam değişkenine taşındı. Örnek ortam dosyasına boş yapılandırma alanı eklendi.

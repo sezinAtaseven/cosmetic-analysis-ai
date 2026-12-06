@@ -48,6 +48,18 @@ Mevcut istemci [constants.dart](kozmetik_ui/lib/core/constants.dart) içindeki g
 
 [AGENTS.md](AGENTS.md) aşama kapsamını, test ve commit kurallarını açıklar. Geçmişteki hassas veri giderilene ve kullanıcı onay verene kadar GitHub'a push yapılmaz.
 
+## V2 Java backend
+
+Java 17 JDK ile depo kökünden çalıştırın. Maven Wrapper ilk çalıştırmada Maven dağıtımını ve bağımlılıkları indirir.
+
+```powershell
+cd backend-java
+.\mvnw.cmd clean verify
+.\mvnw.cmd spring-boot:run
+```
+
+Linux ve macOS için aynı komutlarda `./mvnw` kullanın. Uygulama başladıktan sonra `http://127.0.0.1:8080/api/health` adresi HTTP 200 ve `{"status":"UP"}` döndürür. Dinleme adresi ve port `SERVER_ADDRESS` ve `SERVER_PORT` ortam değişkenleriyle ayarlanabilir. Mimari ve aşama kapsamı [ARCHITECTURE.md](docs/ARCHITECTURE.md) dosyasındadır.
+
 ## V2 yayınlama planı
 
 Flutter Web ve Cloudflare Pages, Spring Boot ve Render, PostgreSQL ve Neon ile GitHub Actions planlanan yayınlama seçenekleridir. Ayrıntılar [yol haritasında](ROADMAP.md) yer alır.

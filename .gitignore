@@ -58,7 +58,8 @@ Pods/
 .symlinks/
 xcuserdata/
 
-# Java build outputs
+# Java build outputs and local Maven cache
+/backend-java/.m2/
 target/
 out/
 *.class
