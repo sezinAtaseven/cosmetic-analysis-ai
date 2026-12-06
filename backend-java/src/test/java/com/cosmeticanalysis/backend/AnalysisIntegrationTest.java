@@ -1,0 +1,120 @@
+package com.cosmeticanalysis.backend;
+
+import com.cosmeticanalysis.backend.catalog.LegacyCatalogImporter;
+import java.nio.file.Path;
+import java.util.Collections;
+import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.WebApplicationContext;
+import tools.jackson.databind.json.JsonMapper;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@Transactional
+class AnalysisIntegrationTest {
+
+    private static final Path LEGACY_DATA = Path.of("..", "backend", "data");
+
+    @Autowired private LegacyCatalogImporter importer;
+    @Autowired private JdbcTemplate jdbc;
+    @Autowired private JsonMapper mapper;
+    @Autowired private WebApplicationContext context;
+    private MockMvc mvc;
+
+    @BeforeEach
+    void setUp() {
+        mvc = MockMvcBuilders.webAppContextSetup(context).build();
+    }
+
+    @Test
+    void importsLegacyCatalogTwiceWithoutDuplicatingRows() throws Exception {
+        var first = importer.importDirectory(LEGACY_DATA);
+        assertThat(first.insertedIngredients()).isEqualTo(106);
+        assertThat(first.insertedProducts()).isEqualTo(19);
+        assertThat(first.deferredProducts()).isEqualTo(11);
+        assertThat(first.unresolvedNames()).hasSize(22);
+        assertThat(first.insertedLinks()).isEqualTo(154);
+        assertThat(jdbc.queryForObject("select count(*) from products where source_status <> 'UNVERIFIED'",
+                Long.class)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from ingredients where source_status <> 'UNVERIFIED'",
+                Long.class)).isZero();
+
+        var again = importer.importDirectory(LEGACY_DATA);
+        assertThat(again.insertedIngredients()).isZero();
+        assertThat(again.insertedProducts()).isZero();
+        assertThat(again.insertedLinks()).isZero();
+        assertThat(again.existingIngredients()).isEqualTo(106);
+        assertThat(again.existingProducts()).isEqualTo(19);
+        assertThat(again.unresolvedNames()).isEqualTo(first.unresolvedNames());
+        assertThat(jdbc.queryForObject("select count(*) from product_ingredients", Long.class))
+                .isEqualTo((long) first.insertedLinks());
+    }
+
+    @Test
+    void returnsTraceableResultsAndNeverInfersASensitivityFromASubstringOrCandidate() throws Exception {
+        importer.importDirectory(LEGACY_DATA);
+        jdbc.update("""
+                insert into ingredient_aliases (ingredient_id, alias, normalized_alias)
+                select id, 'Test water alias', 'test water alias' from ingredients
+                where normalized_name = 'aqua'
+                """);
+        var result = mvc.perform(post("/api/v1/analysis").contentType(MediaType.APPLICATION_JSON).content("""
+                {
+                  "text":"Ingredients: Aqua\\n AQuA; Test water alias, Glycerln, Methylparaben, Unknown XYZ, 123",
+                  "sensitivities":["Aqua","glycerin","paraben"]
+                }
+                """)).andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
+                .andReturn();
+        var response = mapper.readTree(result.getResponse().getContentAsByteArray());
+
+        var items = response.required("items");
+        assertThat(items.get(0).get("method").asString()).isEqualTo("EXACT");
+        assertThat(items.get(0).get("fragments").size()).isEqualTo(2);
+        assertThat(items.get(0).get("ingredient").get("sourceStatus").asString()).isEqualTo("UNVERIFIED");
+        assertThat(items.get(0).get("ingredient").get("sourceRef").asString()).contains("ingredients.json@sha256:");
+        assertThat(items.get(1).get("method").asString()).isEqualTo("ALIAS");
+        assertThat(items.get(1).get("sensitivityMatch").asBoolean()).isTrue();
+        assertThat(items.get(2).get("uncertainty").asString()).isEqualTo("CONFIRMATION_REQUIRED");
+        assertThat(items.get(2).get("ingredient").isNull()).isTrue();
+        assertThat(items.get(2).get("sensitivityMatch").asBoolean()).isFalse();
+        assertThat(items.get(3).get("sensitivityMatch").asBoolean()).isFalse();
+        assertThat(items.get(4).get("uncertainty").asString()).isEqualTo("UNMATCHED");
+        assertThat(items.get(5).get("uncertainty").asString()).isEqualTo("INVALID");
+        assertThat(response.get("coverage").get("duplicateFragments").asInt()).isEqualTo(1);
+        assertThat(response.get("coverage").get("needsConfirmation").asInt()).isEqualTo(1);
+        assertThat(response.get("claims").get("vegan").asString()).isEqualTo("INSUFFICIENT_EVIDENCE");
+        assertThat(response.has("score")).isFalse();
+        assertThat(jdbc.queryForObject("select count(*) from scan_history", Long.class)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from users", Long.class)).isZero();
+    }
+
+    @Test
+    void rejectsBlankInvalidOversizeAndOverCountRequestsWithProblemDetails() throws Exception {
+        for (String input : new String[]{"   ", "123; ???", "a".repeat(10001),
+                String.join(",", Collections.nCopies(101, "Aqua"))}) {
+            mvc.perform(post("/api/v1/analysis").contentType(MediaType.APPLICATION_JSON)
+                    .content(mapper.writeValueAsBytes(Map.of("text", input))))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+        }
+
+        mvc.perform(post("/api/v1/analysis").contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsBytes(Map.of("text", "Aqua",
+                        "sensitivities", Collections.nCopies(21, "Aqua")))))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+    }
+}

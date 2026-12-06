@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- Üyelik gerektirmeyen Java analiz API'si eklendi. Tam ad ve takma ad eşleşmeleri, kullanıcı doğrulaması gerektiren OCR adayları, kapsam ve katalog kaynak bilgileri döndürülüyor.
+- Flyway V3 ve tekrar çalıştırılabilir katalog aktarımı eklendi. Eski veri doğrulanmamış olarak işaretleniyor ve çözülemeyen ürün bileşenleri ayrı raporlanıyor.
+- Ayrıştırma, eşleştirme, yanlış hassasiyet bildirimi, istek sınırları ve gerçek PostgreSQL aktarımı için regresyon testleri eklendi.
+
 - Java backend'e PostgreSQL, Spring Data JPA ve Flyway eklendi. Altı tablo için iki migration, JPA eşlemeleri ve gerçek PostgreSQL repository testleri hazırlandı.
 - Veritabanı ilişkileri, veri minimizasyonu ve eski JSON kataloglarının aktarım planı belgelendi. README sade İngilizceye çevrildi ve dil kuralları AGENTS.md dosyasına eklendi.
 

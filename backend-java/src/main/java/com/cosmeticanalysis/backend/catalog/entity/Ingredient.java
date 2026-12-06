@@ -6,6 +6,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.util.List;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "ingredients")
@@ -23,6 +26,13 @@ public class Ingredient {
 
     @Column(name = "source_ref", nullable = false, columnDefinition = "text")
     private String sourceRef;
+
+    @Column(name = "source_status", nullable = false, columnDefinition = "text")
+    private String sourceStatus = "UNVERIFIED";
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "reported_functions", nullable = false, columnDefinition = "jsonb")
+    private List<String> reportedFunctions = List.of();
 
     protected Ingredient() {
     }
@@ -47,5 +57,13 @@ public class Ingredient {
 
     public String getSourceRef() {
         return sourceRef;
+    }
+
+    public String getSourceStatus() {
+        return sourceStatus;
+    }
+
+    public List<String> getReportedFunctions() {
+        return List.copyOf(reportedFunctions);
     }
 }

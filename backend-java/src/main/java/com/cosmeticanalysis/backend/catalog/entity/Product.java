@@ -27,6 +27,9 @@ public class Product {
     @Column(name = "source_ref", nullable = false, columnDefinition = "text")
     private String sourceRef;
 
+    @Column(name = "source_status", nullable = false, columnDefinition = "text")
+    private String sourceStatus = "UNVERIFIED";
+
     protected Product() {
     }
 
@@ -55,5 +58,9 @@ public class Product {
 
     public String getSourceRef() {
         return sourceRef;
+    }
+
+    public String getSourceStatus() {
+        return sourceStatus;
     }
 }

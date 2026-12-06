@@ -6,10 +6,10 @@ Cosmetic Analysis reads cosmetic product labels and checks ingredients against a
 
 | Area | Available today | Planned for V2 |
 |---|---|---|
-| Backend | The existing Python API and a separate Java 17 Spring Boot API | Account features with Spring Security and a new analysis service |
-| Data | SQLite for the Python API. PostgreSQL, Spring Data JPA, and Flyway for the Java API | Import reviewed catalog data with clear source records |
+| Backend | The existing Python API and a Java 17 Spring Boot API with ingredient analysis | Account features with Spring Security |
+| Data | SQLite for Python. PostgreSQL and Flyway for Java, with an optional import of the old catalog | Add reviewed ingredient sources and resolve missing catalog names |
 | Client | Flutter mobile app connected to the Python API | Flutter Mobile and Flutter Web connected to the Java API |
-| Analysis | Rule-based checks using local JSON catalogs | Explain matches and show when the evidence is uncertain |
+| Analysis | The Java API returns exact matches, alias matches, and possible spelling matches | Expand the catalog with reviewed sources and test more label examples |
 
 ## Run the V2 Java backend
 
@@ -43,6 +43,24 @@ To start the app, point the database variables to your development database and 
 ```
 
 On Linux and macOS, use `./mvnw` in both commands. Flyway applies the schema on startup. Open `http://127.0.0.1:8080/api/health` to check that the HTTP server is running. It returns HTTP 200 and `{"status":"UP"}`.
+
+## Load the catalog and try ingredient analysis
+
+Build the Java backend with `clean verify` using the test database. Then switch the database variables to your development database and run this command from `backend-java`.
+
+```powershell
+java -jar target/backend-java-0.1.0-SNAPSHOT.jar --spring.main.web-application-type=none --catalog.import.enabled=true --catalog.import.directory=../backend/data
+```
+
+The import keeps existing records and reports ingredient names it could not match. The old catalog is marked as unverified. The import leaves out the old scores and safety claims.
+
+Start the Java API and send a JSON request to `POST /api/v1/analysis`.
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8080/api/v1/analysis -ContentType 'application/json' -Body '{"text":"Aqua, Glycerln, Unknown XYZ"}'
+```
+
+The response shows matches, names that need review, and unmatched names. It also lists the source and its review status. A spelling suggestion needs your confirmation. The API gives no product safety score and does not store label text or sensitivity names. See the [analysis guide](docs/ANALYSIS_ENGINE.md) for the full request and response format.
 
 ## Run the existing mobile app
 

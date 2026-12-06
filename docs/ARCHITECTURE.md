@@ -17,10 +17,12 @@ Spring Web MVC HTTP katmanını sağlar. PostgreSQL ilişkisel veriyi tutar. Spr
 | `dto` | İstek ve yanıt sözleşmelerini tanımlar. |
 | `configuration` | Ortam ayarlarını ve modüllerin ihtiyaç duyduğu Spring yapılandırmasını kapsar. |
 | `exception` | MVC hatalarını ortak Problem Details biçiminde sunar. Beklenmeyen hatalarda istemci genel bir 500 açıklaması alır. |
-| `analysis` | Katalog eşleştirmesi, puanlama ve sonuç gerekçelerini kapsayacak iş modülüdür. |
+| `analysis` | İçerik metnini ayrıştırır, katalogla eşleştirir ve adayları, kaynakları ve veri kapsamını REST yanıtına taşır. |
 
 Sağlık modülü bir controller ve yanıt DTO’sundan oluşur. `GET /api/health` HTTP 200 ve `{"status":"UP"}` döndürür. Bu sözleşme HTTP uygulamasının çalıştığını gösterir. Uygulama açılışta PostgreSQL bağlantısı, migration ve şema doğrulaması gerektirir. Sağlık endpoint’i çalışma sırasında PostgreSQL sorgusu çalıştırmaz.
 
 `application.properties` varsayılan ayarları tanımlar. `SERVER_ADDRESS` varsayılan olarak `127.0.0.1`, `SERVER_PORT` ise `8080` değerini kullanır. PostgreSQL bağlantısı için DB_URL, DB_USERNAME ve DB_PASSWORD zorunludur. Dağıtım ve CI, değerleri kendi ortamından sağlayabilir.
+
+Katalog modülü, kaynak ve doğrulama durumunu Flyway V3 ile saklar. Eski veri, isteğe bağlı bir komutla tek işlemde aktarılır. Analiz modülü katalog ve takma adları aynı salt okunur PostgreSQL anlık görüntüsünden alır. Ham etiket parçaları ve hassasiyet isimleri sadece istek ve yanıtta bulunur. API sözleşmesi [ANALYSIS_ENGINE.md](ANALYSIS_ENGINE.md) dosyasındadır.
 
 Python API’den geçişte HTTP/JSON sözleşmeleri ve kayıt içeren tarama geçmişi için regresyon doğrulaması yapılacak. Bilinen Pydantic v2 uyumsuzluğu [teknik incelemede](TECHNICAL_AUDIT.md) belgelenmiştir.

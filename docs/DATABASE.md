@@ -1,6 +1,6 @@
 # PostgreSQL veri modeli
 
-Flyway V1 katalog tablolarını, V2 kullanıcı ve tarama geçmişi tablolarını oluşturur. Hibernate açılışta JPA eşlemelerini şemaya karşı doğrular. Şema değişiklikleri Flyway ile sürümlenir.
+Flyway V1 katalog tablolarını, V2 kullanıcı ve tarama geçmişi tablolarını oluşturur. V3, bileşen ve ürün kaynak durumunu, ayrıca bileşen işlev etiketlerini ekler. Hibernate açılışta JPA eşlemelerini şemaya karşı doğrular. Şema değişiklikleri Flyway ile sürümlenir.
 
 ```mermaid
 erDiagram
@@ -36,11 +36,11 @@ CREATE DATABASE cosmetic_analysis OWNER cosmetic_dev;
 
 Test için aynı adımları ayrı bir rol ve veritabanı adıyla uygulayın. Parolayı etkileşimli istemde ayarlayın. Uygulama ve testler `DB_URL`, `DB_USERNAME` ve `DB_PASSWORD` değişkenlerini kullanır. Flyway, verilen rol ile şemayı oluşturup migration geçmişini kaydeder. Repository testleri gerçek PostgreSQL kullanır ve test satırlarını işlem sonunda geri alır. Flyway şeması test veritabanında kalır.
 
-## Eski katalogları aktarma planı
+## Eski katalog aktarımı
 
 - `backend/data/ingredients.json` dosyasında 106 kayıt var. Kayıtlar `inci_name`, açıklama, kategori listesi, alerjen, organik ve vegan bayrakları, tahriş seviyesi ve puan içeriyor. Ayrı takma ad listesi bulunmuyor.
 - `backend/data/products.json` dosyasında 30 ürün var. Marka, ad, kategori, puan, sıralı bileşen adları ve öne çıkan bileşenler bulunuyor.
-- İçe aktarma öncesinde kaynak sürümü ve kayıt konumu belirlenir. INCI adları Unicode NFKC, büyük/küçük harf normalizasyonu ve boşluk birleştirmesiyle karşılaştırılır. Görünen etiket korunur. Çakışan kanonik adlar veya takma adlar elle incelenir.
+- Kaynak referansı dosya SHA-256 özeti ve kayıt numarasını içerir. Adlar NFKC, büyük/küçük harf, boşluk ve noktalama normalizasyonuyla karşılaştırılır. Görünen etiket korunur. Çakışan kayıt incelenene kadar mevcut satır korunur.
 - Bu kuralla 238 ürün bileşeni girdisinden 22'si kanonik adla eşleşmiyor. Bunlar 11 üründe bulunuyor. Eşleşmeyen girdiler raporlanır. İlgili ürünler, bütün etiket sırası güvenilir şekilde kurulana kadar bekletilir. Yaklaşık eşleşmeler otomatik kayda dönüşmez.
-- Önce bileşenler ve incelenmiş takma adlar, sonra tamamı eşleşen ürünler ve sıralı bileşen bağlantıları aktarılır. İşlem taslağı tekrar çalıştırılabilir olmalıdır. Eski skorlar, sağlık iddiaları ve doğrulanmamış sınıflandırmalar bu şemaya taşınmaz.
-- Flyway migration'ları sadece şemayı kurar. JSON kataloğu yüklenmedi ve eski SQLite dosyasından kullanıcı, profil veya geçmiş verisi aktarılmadı.
+- Aktarım önce bileşenleri, sonra tamamı eşleşen ürünleri ve sıralı bağlantıları yazar. Önceden girilmiş takma adları kullanır. `source_status` eski kayıtlar için `UNVERIFIED` değerindedir. `reported_functions` seçili eski işlev etiketlerini JSON dizisi olarak taşır. Skorlar, sağlık iddiaları ve eski sınıflandırmalar dışarıda kalır.
+- Flyway migration'ları şemayı kurar. JSON verisi ayrı bir komutla yüklenir. Komut, aktarım sayıları ve çözülemeyen adların JSON raporunu verir. Eski SQLite dosyasından veri aktarılmaz. Çalıştırma adımları [ANALYSIS_ENGINE.md](ANALYSIS_ENGINE.md) dosyasındadır.

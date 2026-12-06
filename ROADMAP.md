@@ -4,7 +4,7 @@
 |---|---|---|
 | 1. Hazırlık | Geliştirme dalı, dokümantasyon, Git temizliği ve JWT yapılandırması | Yerel veri korunur, yapılandırma kontrolleri geçer ve değişiklikler yerel commit'e alınır. |
 | 2. Güvenlik ve test temeli | Şifreli yerel yedek ve ayrı kopyada geçmiş temizliği tamamlandı. API sözleşmesi, tarama geçmişi ve oturum yönetimi çalışmaları sürüyor. | Dolu tarama geçmişi regresyonu giderilir. GitHub senkronizasyonu ayrı onayla yürütülür. |
-| 3. Analiz motoru | Kaynak ve sürüm bilgili katalog, güven düzeyi, açıklanabilir eşleşme ve puanlama | Etiket ve OCR örnekleriyle doğruluk ölçülür. Bilinmeyen içerikler için kesin güvenlik iddiası üretilmez. |
+| 3. Analiz motoru | Kaynak ve sürüm bilgili katalog, açıklanabilir eşleşme ve doğrulama gerektiren adaylar | Etiket ve OCR örnekleriyle doğruluk ölçülür. Bilinmeyen içerikler için kesin güvenlik iddiası üretilmez. |
 | 4. UI/UX | Flutter korunarak tarama, düzeltme, sonuç, hata kurtarma ve erişilebilirlik akışları yeniden tasarlanır. | Kullanılabilirlik, ekran okuyucu, klavye, kontrast ve metin ölçekleme kontrolleri yapılır. |
 | 5. Backend ve veri geçişi | Java/Spring Boot, PostgreSQL ve sürümlü şema geçişleri | API sözleşmesi, veri bütünlüğü ve geri dönüş provası doğrulanır. Flutter yeni API'ye yapılandırma üzerinden bağlanır. |
 
@@ -26,7 +26,9 @@ Java 17, Spring Boot ve Maven Wrapper ile ayrı backend projesi oluşturuldu. Sa
 
 PostgreSQL bağlantısı, Spring Data JPA ve Flyway entegrasyonu eklendi. Altı tablo, ilk iki migration, repository sorguları ve eski JSON katalogları için aktarım planı [veritabanı belgesinde](docs/DATABASE.md) yer alır.
 
-Sonraki backend aşamaları incelenmiş katalog aktarımını, Spring Security ile kimlik doğrulamasını ve analiz motorunu kapsar. Flutter Mobile ve Flutter Web entegrasyonu REST sözleşmesi üzerinden ilerleyecek.
+Java analiz motoru ve üyelik gerektirmeyen `POST /api/v1/analysis` hazır. Eski JSON kataloğu tekrar çalıştırılabilir komutla yükleniyor. Ayrıştırma, eşleştirme, veri kapsamı ve kaynak sınırları [analiz belgesinde](docs/ANALYSIS_ENGINE.md) açıklanır.
+
+Sonraki aşamalar bilimsel kaynakların incelenmesi, eşleşmeyen katalog kayıtlarının çözülmesi ve Spring Security ile kimlik doğrulamasını kapsar. Flutter Mobile ve Flutter Web entegrasyonu REST sözleşmesi üzerinden ilerleyecek.
 
 ## Planlanan yayınlama seçenekleri
 
