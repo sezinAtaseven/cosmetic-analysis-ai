@@ -63,3 +63,8 @@ xcuserdata/
 target/
 out/
 *.class
+
+# Browser test dependencies and reports
+/tests/browser/node_modules/
+/tests/browser/test-results/
+/tests/browser/playwright-report/

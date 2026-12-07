@@ -251,6 +251,7 @@ class WorkspaceHome extends StatelessWidget {
               TargetPlatform.android,
               TargetPlatform.iOS,
             }.contains(defaultTargetPlatform));
+    final canScan = kIsWeb || mobile;
     final manual = _EntryCard(
       icon: Icons.edit_note_outlined,
       title: 'Manuel giriş',
@@ -261,15 +262,17 @@ class WorkspaceHome extends StatelessWidget {
     final camera = _EntryCard(
       icon: Icons.document_scanner_outlined,
       title: 'Etiket tarama',
-      description: mobile
+      description: kIsWeb
+          ? 'İçerik listesinin fotoğrafını seç.'
+          : mobile
           ? 'Kamerayla çek veya galeriden bir fotoğraf seç.'
           : 'Fotoğraftan metin okuma Android ve iOS’ta kullanılabilir.',
-      button: mobile ? 'Tarama seçenekleri' : 'Platform bilgisi',
+      button: canScan ? 'Tarama seçenekleri' : 'Platform bilgisi',
       open: () => openScreen(
         context,
         ScanScreen(
           analyze: analyze,
-          scan: scan ?? (mobile ? readLabelImage : null),
+          scan: scan ?? (canScan ? readLabelImage : null),
         ),
       ),
     );
@@ -459,16 +462,18 @@ class _ScanScreenState extends State<ScanScreen> {
       ],
       if (_reading) const _Progress('Fotoğraf işleniyor…'),
       if (widget.scan != null) ...[
-        FilledButton.icon(
-          onPressed: _reading ? null : () => _read(ImageSource.camera),
-          icon: const Icon(Icons.camera_alt_outlined),
-          label: const Text('Kamerayı aç'),
-        ),
-        const SizedBox(height: 10),
+        if (!kIsWeb) ...[
+          FilledButton.icon(
+            onPressed: _reading ? null : () => _read(ImageSource.camera),
+            icon: const Icon(Icons.camera_alt_outlined),
+            label: const Text('Kamerayı aç'),
+          ),
+          const SizedBox(height: 10),
+        ],
         OutlinedButton.icon(
           onPressed: _reading ? null : () => _read(ImageSource.gallery),
           icon: const Icon(Icons.photo_library_outlined),
-          label: const Text('Galeriden seç'),
+          label: Text(kIsWeb ? 'Fotoğraf seç' : 'Galeriden seç'),
         ),
       ],
       TextButton(

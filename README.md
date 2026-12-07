@@ -1,6 +1,6 @@
 # Cosmetic Analysis
 
-Cosmetic Analysis reads cosmetic product labels and checks ingredients against a catalog. The Android and iOS app uses Google ML Kit to read labels. The web app accepts typed or pasted text. Its results depend on the quality of the scan and the catalog.
+Cosmetic Analysis reads cosmetic product labels and checks ingredients against a catalog. Android and iOS use Google ML Kit to read labels. The web app can read a photo with Tesseract.js. You can also type or paste text. Results depend on the scan and the catalog.
 
 ## Project status
 
@@ -8,7 +8,7 @@ Cosmetic Analysis reads cosmetic product labels and checks ingredients against a
 |---|---|---|
 | Backend | The existing Python API and a Java 17 Spring Boot API with ingredient analysis | Rule-based ingredient scoring |
 | Data | PostgreSQL and Flyway for Java, with the old catalog and 30,418 published EU glossary entries | Add reviewed ingredient aliases, descriptions, and evidence |
-| Client | Flutter Mobile and Flutter Web use the Java API without an account | Improve OCR and add web photo scanning |
+| Client | Flutter Mobile and Flutter Web open photos and let you edit the scanned text | Measure accuracy on more real photos |
 | Analysis | The Java API returns exact matches, alias matches, and possible spelling matches | Add ingredient tags and an average score from 0 to 5 |
 
 ## V2 goal
@@ -110,7 +110,9 @@ flutter pub get
 flutter run -d chrome --web-hostname localhost --web-port 7357 --dart-define=ANALYSIS_API_URL=http://localhost:8080
 ```
 
-Choose **İçerik gir** to open manual entry. Web photo scanning is still pending. The app uses the catalog in the database connected to Java. Run the catalog import on your development database to see matches. Test imports only affect the test database.
+Choose **İçerik gir** for manual entry or **Tarama seçenekleri** to open a photo. Web OCR downloads free engine files and runs in the browser. The photo stays in the browser. Check the text before sending it for analysis. Use a sharp, well-lit photo cropped to the ingredient list. The app uses the catalog in the database connected to Java. Test imports only affect the test database.
+
+With the web app and API running, use `npm ci` and `npm test` in `tests/browser` to check manual entry and photo scanning in Chrome.
 
 Use `flutter devices` to find a mobile target. Start it with `flutter run -d <device> --dart-define=ANALYSIS_API_URL=<api-url>`. Use an API address the device can reach. Android needs the Android SDK and JDK 17. iOS needs macOS and Xcode. To run the checks, use `flutter analyze`, `flutter test`, and `flutter build web --release`.
 

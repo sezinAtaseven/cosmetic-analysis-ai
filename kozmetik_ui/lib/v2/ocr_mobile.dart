@@ -4,8 +4,8 @@ import 'package:image_picker/image_picker.dart';
 Future<String?> readLabelImage(ImageSource source) async {
   final image = await ImagePicker().pickImage(
     source: source,
-    maxWidth: 2400,
-    maxHeight: 2400,
+    maxWidth: 3200,
+    maxHeight: 3200,
     requestFullMetadata: false,
   );
   if (image == null) return null;
