@@ -8,6 +8,10 @@ Resmî İngilizce XHTML, Yayınlar Ofisinin `https://publications.europa.eu/reso
 
 V8, **AB 2023/1545** Ek III koku alerjeni kayıtlarından, standart durulanan ve ciltte kalan ürün bildirim eşiklerini içeren satırları kullanır. Kaynak INCI adı ile eşleşir. Mevcut CAS veya EC verisi çelişiyorsa kayıt atlanır. Tek CAS ve tek EC ile iki kimlik birlikte tek bir tarihsel INCI adına karşılık geldiğinde kimlik eşleşmesi de kullanılabilir. Bildirim eşiği bir güvenlik sınırı değildir. CELEX `32023R1545` belgesi ve `allergens` seçeneği ile aynı SQL yeniden üretilebilir. [Resmî ek](https://eur-lex.europa.eu/eli/reg/2023/1545/oj/eng)
 
+V9, **1 Eylül 2025 tarihli CLP Ek VI** sürümünden seçilen kanserojenlik, tahriş, temas duyarlılığı ve toksikoloji kodlarını alır. Tek CAS ve tek EC numarası birlikte tek bir INCI adına bağlanmalı ve o adın diğer kimlikleriyle çelişmemelidir. Tehlike kodları, ek notlar ve özel koşullar korunur. Bu madde sınıflandırmaları bitmiş ürün riskine çevrilmez ve puana katılmaz. CELEX `02008R1272-20250901` belgesi ve `clp` seçeneği ile aynı SQL yeniden üretilebilir. [CLP sürümü](https://eur-lex.europa.eu/eli/reg/2008/1272/2025-09-01/eng) · [EUR-Lex kullanım koşulları](https://eur-lex.europa.eu/content/legal-notice/legal-notice.html?locale=en)
+
+Son yerel ölçümde 30.423 bileşenin 6.751'inde kaynaklı formül işlevi, 208'inde bilimsel kanıt, 86'sında mevzuat kanıtı ve 1.581'inde puanlanabilir kanıt vardı. Sayımlar birbiriyle örtüşebilir.
+
 ## Resmî AB sözlüğü
 
 - [AB 2025/1175](https://eur-lex.europa.eu/eli/dec_impl/2025/1175/oj/eng) kararının İngilizce ekindeki 30.418 numaralı ad satırı kullanılır. Kaynak Avrupa Komisyonudur. [EUR-Lex yeniden kullanım koşulları](https://eur-lex.europa.eu/content/legal-notice/legal-notice.html?locale=en) ve [2011/833/EU kararı](https://eur-lex.europa.eu/eli/dec/2011/833/oj/eng) bu aktarım için esas alındı.

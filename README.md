@@ -19,6 +19,8 @@ We use free tools and a rule-based scoring system. The EU catalog gives sources 
 
 EU fragrance allergen records include the label rules for products that stay on the skin and products that are rinsed off.
 
+The app can display a substance hazard from the EU CLP list. A hazard label describes the substance. It does not give a risk rating for a finished product or change its score.
+
 ## Start V2 on Windows
 
 Install Java 17, PostgreSQL 17 (with its command-line tools), Flutter with Dart 3.10.8, and Python 3.12. Create the local `cosmetic_analysis` database and its `cosmetic_dev` login as described in the [database guide](docs/DATABASE.md).

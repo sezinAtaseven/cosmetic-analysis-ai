@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- AB CLP Ek VI tehlike kanıtları tekil CAS ve EC kimlik eşleşmeleriyle bağlandı. Madde tehlike etiketleri görünür, bu kayıtlar tek başına ürün puanını değiştirmez.
+
 - AB 2023/1545 ekindeki kaynaklı koku alerjeni ve bildirim eşiği bilgileri toplu aktarıldı.
 
 - Tarihsel AB formül işlevleri ve CAS/EC kimlikleri toplu aktarıldı. Analiz ekranı puanlanan ve toplam benzersiz içerik sayılarını ve kısmi değerlendirmeyi gösteriyor.

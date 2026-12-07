@@ -60,6 +60,30 @@ class AnalysisIntegrationTest {
     }
 
     @Test
+    void importsEvidenceWithSourceBoundariesAndCanonicalIdentities() {
+        assertThat(jdbc.queryForObject("""
+                select count(distinct normalized_name) from ingredient_tag_evidence
+                where source_code='EU-2006-257' and evidence_kind='FUNCTION'
+                """, Integer.class)).isGreaterThan(7_000);
+        assertThat(jdbc.queryForObject("""
+                select count(*) from ingredient_tag_evidence
+                where source_code='EU-2006-257' and tag_code='HARSH_SURFACTANT'
+                """, Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("""
+                select count(*) from ingredient_tag_evidence
+                where source_code='EU-2023-1545' and normalized_name='citral' and tag_code='POTENTIAL_ALLERGEN'
+                """, Integer.class)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("""
+                select count(*) from ingredient_tag_evidence
+                where source_code='EU-CLP-20250901' and tag_code='CARCINOGENICITY'
+                """, Integer.class)).isPositive();
+        assertThat(jdbc.queryForObject("""
+                select count(*) from ingredient_tag_evidence
+                where source_code='EU-CLP-20250901' and score_eligible
+                """, Integer.class)).isZero();
+    }
+
+    @Test
     void readsMultilingualWaterAndKeepsEndocrineEvidenceVisible() throws Exception {
         importer.importDirectory(LEGACY_DATA);
         glossary.importGlossary();
