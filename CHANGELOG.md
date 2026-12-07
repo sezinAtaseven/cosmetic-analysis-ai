@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- Açıklanabilir Java puanlama kuralları, ilk kaynaklı değerlendirmeler ve Flutter puan ekranı eklendi. Ürün puanı kanıtı olan benzersiz bileşenlerin ortalamasıdır. Ciddi endişeler ayrıca gösterilir. Cucumber puanlama senaryoları eklendi.
+
 - Flutter Web'e tarayıcıda ücretsiz Tesseract.js ile fotoğraftan metin okuma ve kontrast düzenleme eklendi. Mobil OCR daha büyük görüntüyü koruyor. Playwright manuel analiz ve sentetik etiket fotoğrafı akışlarını sınar.
 
 - 30.418 resmî AB bileşen adı girdisinin tekrar çalıştırılabilir aktarımı ve Flyway V4 ile çoklu etiket, kaynak ve kanıt şeması eklendi. Windows başlatıcısı sözlüğü ilk kullanımda içe aktarıyor.

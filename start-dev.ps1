@@ -140,7 +140,13 @@ try {
                 Add-Type -AssemblyName System.IO.Compression.FileSystem
                 $archive = [IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $jar).Path)
                 try {
-                    $jarReady = $null -ne $archive.GetEntry('BOOT-INF/classes/catalog/eu-2025-1175.tsv')
+                    $migrationDir = Join-Path $backendDir 'src/main/resources/db/migration'
+                    $requiredEntries = @('BOOT-INF/classes/catalog/eu-2025-1175.tsv') + @(
+                        Get-ChildItem -LiteralPath $migrationDir -Filter 'V*__*.sql' -File |
+                            ForEach-Object { "BOOT-INF/classes/db/migration/$($_.Name)" }
+                    )
+                    $missingEntries = $requiredEntries | Where-Object { $null -eq $archive.GetEntry($_) }
+                    $jarReady = !$missingEntries
                 } finally {
                     $archive.Dispose()
                 }
@@ -191,8 +197,12 @@ try {
     }
     if ($preflight.Headers['Access-Control-Allow-Origin'] -ne $web) { throw "The backend must allow the web origin $web." }
     $analysis = Invoke-WebRequest -UseBasicParsing -Method Post -Uri $analysisUri -TimeoutSec 10 -Headers @{ Origin = $web } -ContentType 'application/json' -Body '{"text":"Aqua"}'
-    if ($analysis.Headers['Access-Control-Allow-Origin'] -ne $web -or ($analysis.Content | ConvertFrom-Json).items[0].method -ne 'EXACT') {
+    $analysisBody = $analysis.Content | ConvertFrom-Json
+    if ($analysis.Headers['Access-Control-Allow-Origin'] -ne $web -or $analysisBody.items[0].method -ne 'EXACT') {
         throw 'The analysis API did not return a catalog match with the expected CORS header.'
+    }
+    if ($null -eq $analysisBody.productAssessment.score -or $analysisBody.productAssessment.score -ne 0) {
+        throw 'The API did not return the expected Aqua score. Check that port 8080 serves the current backend build.'
     }
     Write-Host 'Backend health, CORS and Aqua analysis passed.'
     Remove-Item Env:DB_PASSWORD -ErrorAction SilentlyContinue
@@ -200,7 +210,7 @@ try {
 
     if (!(Test-LocalPort 7357)) {
         $python = (Get-Command python.exe -CommandType Application | Select-Object -First 1).Source
-        $missingFiles = 'index.html', 'version.json', 'flutter_bootstrap.js', 'main.dart.js' |
+        $missingFiles = 'index.html', 'version.json', 'flutter_bootstrap.js', 'main.dart.js', 'label_ocr.js' |
             Where-Object { !(Test-Path -LiteralPath (Join-Path $webBuild $_) -PathType Leaf) }
         if ($missingFiles) {
             Push-Location $webDir

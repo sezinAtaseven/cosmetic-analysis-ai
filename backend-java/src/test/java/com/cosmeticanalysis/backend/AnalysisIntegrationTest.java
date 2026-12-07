@@ -60,6 +60,22 @@ class AnalysisIntegrationTest {
     }
 
     @Test
+    void evaluatesOnlyReviewedMatchesAndCountsAnAliasOnce() throws Exception {
+        importer.importDirectory(LEGACY_DATA);
+        var result = mvc.perform(post("/api/v1/analysis").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"text":"Aqua, Glycerin, Glycerol, Glycerln, Unknown XYZ"}
+                        """)).andExpect(status().isOk()).andReturn();
+        var response = mapper.readTree(result.getResponse().getContentAsByteArray());
+        assertThat(response.required("productAssessment").required("scoredIngredients").asInt()).isEqualTo(2);
+        assertThat(response.required("productAssessment").required("score").asDouble()).isEqualTo(1.0);
+        assertThat(response.required("items").get(0).required("assessment").required("score").asInt()).isZero();
+        assertThat(response.required("items").get(1).required("assessment").required("score").asInt()).isEqualTo(2);
+        assertThat(response.required("items").get(3).get("assessment").isNull()).isTrue();
+        assertThat(response.required("items").get(4).get("assessment").isNull()).isTrue();
+    }
+
+    @Test
     void importsTheOfficialGlossaryWithoutChangingLegacyRowsOrAddingClaims() throws IOException {
         importer.importDirectory(LEGACY_DATA);
         String aquaSource = jdbc.queryForObject(
@@ -70,7 +86,9 @@ class AnalysisIntegrationTest {
         assertThat(glossary.importGlossary().addedIngredients()).isZero();
         assertThat(jdbc.queryForObject("select source_ref from ingredients where normalized_name='aqua'",
                 String.class)).isEqualTo(aquaSource);
-        assertThat(jdbc.queryForObject("select count(*) from ingredient_tag_evidence", Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("""
+                select count(*) from ingredient_tag_evidence where source_code='EU-2025-1175'
+                """, Integer.class)).isZero();
     }
 
     @Test

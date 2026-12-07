@@ -22,6 +22,55 @@ enum SourceStatus { verified, unverified, unknown }
 
 enum ClaimStatus { insufficientEvidence, unknown }
 
+enum AssessmentCategory { benefit, concern, neutral }
+
+class IngredientTag {
+  IngredientTag.fromJson(Map<String, dynamic> json)
+    : code = json['code'] as String,
+      explanation = json['explanation'] as String,
+      useConditions = json['useConditions'] as String,
+      sourceTitle = json['sourceTitle'] as String,
+      sourceUrl = json['sourceUrl'] as String,
+      citation = json['citation'] as String;
+
+  final String code,
+      explanation,
+      useConditions,
+      sourceTitle,
+      sourceUrl,
+      citation;
+}
+
+class IngredientAssessment {
+  IngredientAssessment.fromJson(Map<String, dynamic> json)
+    : score = json['score'] as int,
+      category = switch (json['category']) {
+        'BENEFIT' => AssessmentCategory.benefit,
+        'CONCERN' => AssessmentCategory.concern,
+        'NEUTRAL' => AssessmentCategory.neutral,
+        _ => throw const FormatException('Unknown assessment category'),
+      },
+      tags = (json['tags'] as List)
+          .map((tag) => IngredientTag.fromJson(tag as Map<String, dynamic>))
+          .toList(growable: false);
+
+  final int score;
+  final AssessmentCategory category;
+  final List<IngredientTag> tags;
+}
+
+class ProductAssessment {
+  ProductAssessment.fromJson(Map<String, dynamic> json)
+    : score = (json['score'] as num?)?.toDouble(),
+      scored = json['scoredIngredients'] as int,
+      concerns = json['concerningIngredients'] as int,
+      ruleVersion = json['ruleVersion'] as String;
+
+  final double? score;
+  final int scored, concerns;
+  final String ruleVersion;
+}
+
 class Ingredient {
   const Ingredient(this.name, this.sourceRef, this.status, this.functions);
 
@@ -63,6 +112,7 @@ class AnalysisItem {
     required this.uncertainty,
     required this.candidates,
     required this.sensitivityMatch,
+    this.assessment,
   });
 
   factory AnalysisItem.fromJson(Map<String, dynamic> json) => AnalysisItem(
@@ -93,6 +143,10 @@ class AnalysisItem {
         .map((value) => MatchCandidate.fromJson(value as Map<String, dynamic>))
         .toList(growable: false),
     sensitivityMatch: json['sensitivityMatch'] as bool,
+    assessment: switch (json['assessment']) {
+      final Map<String, dynamic> value => IngredientAssessment.fromJson(value),
+      _ => null,
+    },
   );
 
   final List<String> fragments;
@@ -102,6 +156,7 @@ class AnalysisItem {
   final MatchUncertainty uncertainty;
   final List<MatchCandidate> candidates;
   final bool sensitivityMatch;
+  final IngredientAssessment? assessment;
 
   String get label => fragments.firstOrNull?.trim() ?? '';
 }
@@ -122,7 +177,11 @@ class Coverage {
 
 class AnalysisReport {
   AnalysisReport.fromJson(Map<String, dynamic> json)
-    : items = (json['items'] as List)
+    : assessment = switch (json['productAssessment']) {
+        final Map<String, dynamic> value => ProductAssessment.fromJson(value),
+        _ => null,
+      },
+      items = (json['items'] as List)
           .map((value) => AnalysisItem.fromJson(value as Map<String, dynamic>))
           .toList(growable: false),
       coverage = Coverage.fromJson(json['coverage'] as Map<String, dynamic>),
@@ -137,6 +196,7 @@ class AnalysisReport {
       limits = (json['limits'] as List).cast<String>().toList(growable: false);
 
   final List<AnalysisItem> items;
+  final ProductAssessment? assessment;
   final Coverage coverage;
   final Map<String, ClaimStatus> claims;
   final List<String> limits;

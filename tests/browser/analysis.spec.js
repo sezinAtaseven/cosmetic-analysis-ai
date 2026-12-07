@@ -11,13 +11,19 @@ async function openApp(page) {
 test("manual entry analyzes a label through the live API", async ({ page }) => {
   await openApp(page);
   await page.getByRole("button", { name: "İçerik gir" }).click();
-  await page.getByRole("textbox", { name: "İçindekiler" }).fill("Aqua, Glycerin, Niacinamide");
-  const request = page.waitForResponse((response) =>
+  await page.getByRole("textbox", { name: "İçindekiler" }).click();
+  await page.keyboard.insertText("Aqua, Glycerin, Glycerol, Niacinamide, Methylisothiazolinone, Unknown XYZ");
+  const analysis = page.waitForResponse((response) =>
     response.url().endsWith("/api/v1/analysis") && response.request().method() === "POST");
   await page.getByRole("button", { name: "Analiz et" }).click();
-  expect((await request).status()).toBe(200);
-  await expect(page.getByText("Katalogda bulunanlar")).toBeVisible();
-  await expect(page.getByText(/Niacinamide/i)).toBeVisible();
+  const response = await analysis;
+  expect(response.status()).toBe(200);
+  expect((await response.json()).productAssessment).toMatchObject({
+    score: 0.67, scoredIngredients: 3, concerningIngredients: 1,
+  });
+  await expect(page.getByRole("group", { name: /0,67 \/ 5.*Dikkat gerektiren bileşen: 1/ })).toBeAttached();
+  await expect(page.getByRole("heading", { name: "Bilinmeyen içerikler" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Niacinamide Puan için/i })).toBeVisible();
 });
 
 test("a low-contrast label photo opens editable OCR text", async ({ page }) => {

@@ -15,6 +15,7 @@ class ResultsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final coverage = report.coverage;
+    final assessment = report.assessment;
     final results = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -42,40 +43,39 @@ class ResultsScreen extends StatelessWidget {
                     'Katalogda doğrudan eşleşme bulunamadı. Yazımı ve varsa adayları kontrol et.',
               ),
             ),
-          for (final category in [
-            MatchUncertainty.confirmationRequired,
-            MatchUncertainty.none,
-            MatchUncertainty.unmatched,
-            MatchUncertainty.invalid,
-          ])
-            if (report.items.any((item) => item.uncertainty == category)) ...[
-              _SectionTitle(switch (category) {
-                MatchUncertainty.confirmationRequired =>
-                  'Kontrol gerektiren adlar',
-                MatchUncertainty.none => 'Katalogda bulunanlar',
-                MatchUncertainty.unmatched => 'Eşleşmeyenler',
-                MatchUncertainty.invalid => 'Geçersiz girdiler',
-              }),
-              const SizedBox(height: 10),
-              for (final item in report.items.where(
-                (item) => item.uncertainty == category,
-              ))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: _ResultItem(
-                    item: item,
-                    onOpen:
-                        item.uncertainty ==
-                            MatchUncertainty.confirmationRequired
-                        ? () => _confirm(context, item)
-                        : () => openScreen(
-                            context,
-                            IngredientDetails(item: item),
-                          ),
+          if (assessment != null)
+            _AssessmentGroups(
+              items: report.items,
+              open: (item) => _open(context, item),
+            ),
+          if (assessment == null)
+            for (final category in [
+              MatchUncertainty.confirmationRequired,
+              MatchUncertainty.none,
+              MatchUncertainty.unmatched,
+              MatchUncertainty.invalid,
+            ])
+              if (report.items.any((item) => item.uncertainty == category)) ...[
+                _SectionTitle(switch (category) {
+                  MatchUncertainty.confirmationRequired =>
+                    'Kontrol gerektiren adlar',
+                  MatchUncertainty.none => 'Katalogda bulunanlar',
+                  MatchUncertainty.unmatched => 'Eşleşmeyenler',
+                  MatchUncertainty.invalid => 'Geçersiz girdiler',
+                }),
+                const SizedBox(height: 10),
+                for (final item in report.items.where(
+                  (item) => item.uncertainty == category,
+                ))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: _ResultItem(
+                      item: item,
+                      onOpen: () => _open(context, item),
+                    ),
                   ),
-                ),
-              const SizedBox(height: 14),
-            ],
+                const SizedBox(height: 14),
+              ],
         ],
       ],
     );
@@ -83,18 +83,23 @@ class ResultsScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _CoveragePanel(coverage),
-        const SizedBox(height: 14),
-        _ClaimsPanel(report: report),
+        if (assessment == null) ...[
+          const SizedBox(height: 14),
+          _ClaimsPanel(report: report),
+        ],
       ],
     );
     return WorkspacePage(
       title: 'Analiz sonuçları',
       wide: true,
       children: [
-        const PageHeading(
-          'Analiz sonuçları',
-          'Etiket adlarını, önerileri ve katalog kaynaklarını incele.',
-        ),
+        if (assessment == null)
+          const PageHeading(
+            'Analiz sonuçları',
+            'Etiket adlarını, önerileri ve katalog kaynaklarını incele.',
+          )
+        else
+          _ProductScore(assessment),
         const SizedBox(height: 14),
         Align(
           alignment: Alignment.centerLeft,
@@ -115,7 +120,7 @@ class ResultsScreen extends StatelessWidget {
                   _CoveragePanel(coverage),
                   const SizedBox(height: 20),
                   results,
-                  _ClaimsPanel(report: report),
+                  if (assessment == null) _ClaimsPanel(report: report),
                 ],
               );
             }
@@ -133,6 +138,14 @@ class ResultsScreen extends StatelessWidget {
     );
   }
 
+  void _open(BuildContext context, AnalysisItem item) {
+    if (item.uncertainty == MatchUncertainty.confirmationRequired) {
+      _confirm(context, item);
+    } else {
+      openScreen(context, IngredientDetails(item: item));
+    }
+  }
+
   Future<void> _confirm(BuildContext context, AnalysisItem item) async {
     final candidate = await openScreen<Ingredient>(
       context,
@@ -142,6 +155,143 @@ class ResultsScreen extends StatelessWidget {
     Navigator.pop(context, report.applyCandidate(original, item, candidate));
   }
 }
+
+class _ProductScore extends StatelessWidget {
+  const _ProductScore(this.assessment);
+  final ProductAssessment assessment;
+
+  @override
+  Widget build(BuildContext context) => Panel(
+    color: sage,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _SectionTitle('İçerik puanı'),
+        const SizedBox(height: 8),
+        if (assessment.score case final score?)
+          Text(
+            '${score.toStringAsFixed(2).replaceAll('.', ',')} / 5',
+            style: Theme.of(context).textTheme.headlineMedium,
+          )
+        else
+          const Text('Puan için yeterli kanıt bulunamadı.'),
+        const SizedBox(height: 8),
+        Text('Puanlanan benzersiz bileşen: ${assessment.scored}'),
+        const Text(
+          'Bu puan uygulamanın içerik değerlendirmesidir. Ürün güvenliği garantisi değildir.',
+        ),
+        if (assessment.concerns > 0) ...[
+          const SizedBox(height: 12),
+          Text('Dikkat gerektiren bileşen: ${assessment.concerns}'),
+        ],
+      ],
+    ),
+  );
+}
+
+class _AssessmentGroups extends StatelessWidget {
+  const _AssessmentGroups({required this.items, required this.open});
+  final List<AnalysisItem> items;
+  final ValueChanged<AnalysisItem> open;
+
+  @override
+  Widget build(BuildContext context) {
+    final groups = [
+      (
+        'Dikkat gerektirenler',
+        items.where(
+          (item) => item.assessment?.category == AssessmentCategory.concern,
+        ),
+      ),
+      (
+        'Yararlı özellikler',
+        items.where(
+          (item) => item.assessment?.category == AssessmentCategory.benefit,
+        ),
+      ),
+      (
+        'Nötr içerikler',
+        items.where(
+          (item) => item.assessment?.category == AssessmentCategory.neutral,
+        ),
+      ),
+      (
+        'Puanlanamayanlar',
+        items.where(
+          (item) => item.ingredient != null && item.assessment == null,
+        ),
+      ),
+      (
+        'Kontrol gerektiren adlar',
+        items.where(
+          (item) => item.uncertainty == MatchUncertainty.confirmationRequired,
+        ),
+      ),
+      (
+        'Bilinmeyen içerikler',
+        items.where(
+          (item) =>
+              item.uncertainty == MatchUncertainty.unmatched ||
+              item.uncertainty == MatchUncertainty.invalid,
+        ),
+      ),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (title, entries) in groups)
+          if (entries.isNotEmpty) ...[
+            _SectionTitle(title),
+            for (final item in entries)
+              ListTile(
+                title: Text(item.ingredient?.name ?? item.label),
+                subtitle: Text(switch (item.assessment) {
+                  final assessment? =>
+                    '${assessment.tags.map((tag) => _tagLabel(tag.code)).toSet().join(' · ')}\n${assessment.tags.first.explanation}',
+                  _ when item.ingredient != null =>
+                    'Puan için incelenmiş kanıt yok.',
+                  _
+                      when item.uncertainty ==
+                          MatchUncertainty.confirmationRequired =>
+                    'Yazım adaylarını incele.',
+                  _ => 'Katalogda eşleşme yok.',
+                }),
+                trailing: item.assessment == null
+                    ? const Icon(Icons.chevron_right)
+                    : Text('${item.assessment!.score} / 5'),
+                onTap: () => open(item),
+              ),
+            const SizedBox(height: 12),
+          ],
+      ],
+    );
+  }
+}
+
+String _tagLabel(String code) =>
+    const {
+      'MOISTURIZING': 'Nemlendirici',
+      'HUMECTANT': 'Nem tutucu',
+      'ANTIOXIDANT': 'Antioksidan',
+      'BARRIER_SUPPORT': 'Bariyer desteği',
+      'EMOLLIENT': 'Yumuşatıcı',
+      'SOOTHING': 'Yatıştırıcı',
+      'ENDOCRINE_CONCERN': 'Endokrin sistem endişesi',
+      'CARCINOGENICITY': 'Kanserojenlik endişesi',
+      'POTENTIAL_ALLERGEN': 'Potansiyel alerjen',
+      'IRRITATION': 'Tahriş potansiyeli',
+      'HARSH_SURFACTANT': 'Sert yüzey aktif madde',
+      'TOXICOLOGY_CONCERN': 'Toksikolojik endişe',
+      'REGULATORY_RESTRICTION': 'Mevzuat kısıtlaması',
+      'SOLVENT': 'Çözücü',
+      'CARRIER': 'Taşıyıcı',
+      'EMULSIFIER': 'Emülgatör',
+      'THICKENER': 'Kıvam düzenleyici',
+      'PRESERVATIVE': 'Koruyucu',
+      'PH_ADJUSTER': 'pH düzenleyici',
+      'COLORANT': 'Renklendirici',
+    }[code] ??
+    code;
 
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle(this.title);
@@ -306,6 +456,22 @@ class IngredientDetails extends StatelessWidget {
         ),
         if (ingredient != null) ...[
           const SizedBox(height: 14),
+          if (item.assessment case final assessment?)
+            for (final tag in assessment.tags)
+              ExpansionTile(
+                title: Text(_tagLabel(tag.code)),
+                subtitle: Text(tag.explanation),
+                children: [
+                  if (tag.useConditions.isNotEmpty)
+                    ListTile(title: Text(tag.useConditions)),
+                  ListTile(
+                    title: Text(tag.sourceTitle),
+                    subtitle: SelectableText(
+                      '${tag.citation}\n${tag.sourceUrl}',
+                    ),
+                  ),
+                ],
+              ),
           _Evidence(ingredient),
         ],
         if (item.sensitivityMatch) ...[

@@ -1,15 +1,19 @@
 package com.cosmeticanalysis.backend.analysis.dto;
 
+import com.cosmeticanalysis.backend.analysis.ScoringEngine.Assessment;
+import com.cosmeticanalysis.backend.analysis.ScoringEngine.ProductAssessment;
 import java.util.List;
 
-public record AnalysisResponse(List<Item> items, Coverage coverage, Claims claims, List<String> limits) {
+public record AnalysisResponse(List<Item> items, Coverage coverage, Claims claims, List<String> limits,
+                               ProductAssessment productAssessment) {
 
     public enum Method { EXACT, ALIAS, FUZZY, NONE }
     public enum Uncertainty { NONE, CONFIRMATION_REQUIRED, UNMATCHED, INVALID }
     public enum ClaimStatus { INSUFFICIENT_EVIDENCE }
 
     public record Item(List<String> fragments, Method method, Double similarity, IngredientInfo ingredient,
-                       Uncertainty uncertainty, List<Candidate> candidates, boolean sensitivityMatch) {}
+                       Uncertainty uncertainty, List<Candidate> candidates, boolean sensitivityMatch,
+                       Assessment assessment) {}
 
     public record IngredientInfo(String inciName, String sourceRef, String sourceStatus,
                                  List<String> reportedFunctions) {}

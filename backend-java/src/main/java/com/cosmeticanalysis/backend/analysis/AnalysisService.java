@@ -10,10 +10,12 @@ import com.cosmeticanalysis.backend.analysis.dto.AnalysisResponse.Item;
 import com.cosmeticanalysis.backend.analysis.dto.AnalysisResponse.Method;
 import com.cosmeticanalysis.backend.analysis.dto.AnalysisResponse.Uncertainty;
 import com.cosmeticanalysis.backend.catalog.CatalogName;
+import com.cosmeticanalysis.backend.catalog.CatalogEvidence;
 import com.cosmeticanalysis.backend.catalog.entity.Ingredient;
 import com.cosmeticanalysis.backend.catalog.repository.IngredientAliasRepository;
 import com.cosmeticanalysis.backend.catalog.repository.IngredientRepository;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -39,12 +41,16 @@ public class AnalysisService {
     private final IngredientTextParser parser;
     private final IngredientRepository ingredients;
     private final IngredientAliasRepository aliases;
+    private final CatalogEvidence evidence;
+    private final ScoringEngine scoring;
 
     public AnalysisService(IngredientTextParser parser, IngredientRepository ingredients,
-                           IngredientAliasRepository aliases) {
+                           IngredientAliasRepository aliases, CatalogEvidence evidence, ScoringEngine scoring) {
         this.parser = parser;
         this.ingredients = ingredients;
         this.aliases = aliases;
+        this.evidence = evidence;
+        this.scoring = scoring;
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -53,6 +59,12 @@ public class AnalysisService {
                 Ingredient::getNormalizedName, AnalysisService::info));
         var aliasNames = aliases.findAll().stream().collect(Collectors.toMap(
                 alias -> alias.getNormalizedAlias(), alias -> canonical.get(alias.getIngredient().getNormalizedName())));
+        evidence.findAliases().forEach((alias, name) -> {
+            var ingredient = canonical.get(name);
+            if (ingredient != null) {
+                aliasNames.putIfAbsent(alias, ingredient);
+            }
+        });
         var matcher = new IngredientMatcher(canonical, aliasNames);
         var fragments = parser.parse(request.text(), matcher.names());
         if (fragments.size() > MAX_FRAGMENTS) {
@@ -92,7 +104,7 @@ public class AnalysisService {
             var originals = List.copyOf(entry.getValue());
             if (!fragment.valid()) {
                 invalid += originals.size();
-                items.add(new Item(originals, Method.NONE, null, null, Uncertainty.INVALID, List.of(), false));
+                items.add(new Item(originals, Method.NONE, null, null, Uncertainty.INVALID, List.of(), false, null));
                 continue;
             }
             duplicates += originals.size() - 1;
@@ -106,13 +118,31 @@ public class AnalysisService {
             boolean sensitivityMatch = sensitivityNames.contains(fragment.key())
                     || sensitivityIngredients.contains(match.ingredient());
             items.add(new Item(originals, match.method(), match.similarity(), match.ingredient(),
-                    match.uncertainty(), match.candidates(), sensitivityMatch));
+                    match.uncertainty(), match.candidates(), sensitivityMatch, null));
         }
 
         var coverage = new Coverage(canonical.size(), matched + needsConfirmation + unmatched, matched,
                 needsConfirmation, unmatched, invalid, duplicates);
         var unknown = ClaimStatus.INSUFFICIENT_EVIDENCE;
-        return new AnalysisResponse(List.copyOf(items), coverage, new Claims(unknown, unknown, unknown), LIMITS);
+        var matchedNames = items.stream().filter(item -> item.ingredient() != null)
+                .map(item -> CatalogName.key(item.ingredient().inciName())).collect(Collectors.toSet());
+        var reviewed = evidence.findReviewed(matchedNames);
+        var distinctScores = new HashMap<String, ScoringEngine.Assessment>();
+        var assessedItems = items.stream().map(item -> {
+            if (item.ingredient() == null) {
+                return item;
+            }
+            String name = CatalogName.key(item.ingredient().inciName());
+            var assessment = scoring.assess(reviewed.getOrDefault(name, List.of()));
+            if (assessment != null) {
+                // Both names are published in the EU annex and refer to the same substance.
+                distinctScores.putIfAbsent(name.equals("water") ? "aqua" : name, assessment);
+            }
+            return new Item(item.fragments(), item.method(), item.similarity(), item.ingredient(),
+                    item.uncertainty(), item.candidates(), item.sensitivityMatch(), assessment);
+        }).toList();
+        return new AnalysisResponse(assessedItems, coverage, new Claims(unknown, unknown, unknown), LIMITS,
+                scoring.summarize(distinctScores));
     }
 
     private static IngredientInfo info(Ingredient ingredient) {

@@ -7,7 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:kozmetik_ui/main.dart';
 import 'package:kozmetik_ui/v2/analysis_api.dart';
 
-import 'analysis_api_test.dart' show reportFixture;
+import 'analysis_api_test.dart' show reportFixture, responseFixture;
 
 Future<void> press(WidgetTester tester, String text) async {
   final label = find.text(text).last;
@@ -20,6 +20,43 @@ Future<void> press(WidgetTester tester, String text) async {
 }
 
 void main() {
+  testWidgets('Shows the score and reviewed tags on the results page', (
+    tester,
+  ) async {
+    final fixture = responseFixture(matched: true)
+      ..['productAssessment'] = {
+        'score': 2,
+        'scoredIngredients': 1,
+        'concerningIngredients': 0,
+        'ruleVersion': '1',
+      };
+    final items = fixture['items'] as List<Map<String, Object?>>;
+    items.first['assessment'] = {
+      'score': 2,
+      'category': 'BENEFIT',
+      'tags': [
+        {
+          'code': 'HUMECTANT',
+          'explanation': 'Gliserin su tutar.',
+          'useConditions': '',
+          'sourceTitle': 'CIR',
+          'sourceUrl': 'https://www.cir-safety.org/',
+          'citation': 'Fixture',
+        },
+      ],
+    };
+    await tester.pumpWidget(
+      KozmetikApp(analyze: (_) async => AnalysisReport.fromJson(fixture)),
+    );
+    await tester.pumpAndSettle();
+    await press(tester, 'İçerik gir');
+    await tester.enterText(find.byType(TextFormField), 'Glycerin');
+    await press(tester, 'Analiz et');
+    expect(find.text('2,00 / 5'), findsOneWidget);
+    expect(find.text('Yararlı özellikler'), findsOneWidget);
+    expect(find.textContaining('Nem tutucu'), findsOneWidget);
+  });
+
   testWidgets('Manual entry validates, confirms a suggestion and resubmits', (
     tester,
   ) async {

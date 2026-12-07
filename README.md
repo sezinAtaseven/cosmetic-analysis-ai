@@ -6,16 +6,16 @@ Cosmetic Analysis reads cosmetic product labels and checks ingredients against a
 
 | Area | Available today | Planned for V2 |
 |---|---|---|
-| Backend | The existing Python API and a Java 17 Spring Boot API with ingredient analysis | Rule-based ingredient scoring |
+| Backend | A Java 17 Spring Boot API with rule-based ingredient scoring | Improve the set of reviewed evidence |
 | Data | PostgreSQL and Flyway for Java, with the old catalog and 30,418 published EU glossary entries | Add reviewed ingredient aliases, descriptions, and evidence |
 | Client | Flutter Mobile and Flutter Web open photos and let you edit the scanned text | Measure accuracy on more real photos |
-| Analysis | The Java API returns exact matches, alias matches, and possible spelling matches | Add ingredient tags and an average score from 0 to 5 |
+| Analysis | Reviews label names, shows source-based tags, and gives a score from 0 to 5 when there is enough evidence | Review more ingredients and measure results on more labels |
 
 ## V2 goal
 
-Take a photo of an ingredient list, read the text with OCR, and look up each ingredient in our own catalog. The planned analysis will show useful, neutral and potentially concerning properties. Each ingredient with enough evidence will get a score from 0 to 5. The product score will be the average of these scores. This is our own ingredient rating, not a product safety rating. These features are not complete yet.
+Take a photo of an ingredient list, read the text with OCR, and look up each ingredient in our own catalog. The app shows benefits, neutral functions, and concerns when it has reviewed evidence. The score is an average for unique ingredients with enough evidence. It is the app's own ingredient rating. It cannot tell you whether a product is safe.
 
-We will use free tools and a rule-based scoring system. We do not plan to train a new ingredient classification model. See the [product scope](docs/PRODUCT_SCOPE.md).
+We use free tools and a rule-based scoring system. Only water, glycerin, and methylisothiazolinone have scored evidence in the first release. The glossary covers many more ingredient names. See the [product scope](docs/PRODUCT_SCOPE.md).
 
 ## Start V2 on Windows
 
@@ -112,7 +112,7 @@ flutter run -d chrome --web-hostname localhost --web-port 7357 --dart-define=ANA
 
 Choose **İçerik gir** for manual entry or **Tarama seçenekleri** to open a photo. Web OCR downloads free engine files and runs in the browser. The photo stays in the browser. Check the text before sending it for analysis. Use a sharp, well-lit photo cropped to the ingredient list. The app uses the catalog in the database connected to Java. Test imports only affect the test database.
 
-With the web app and API running, use `npm ci` and `npm test` in `tests/browser` to check manual entry and photo scanning in Chrome.
+Use a separate test database for the browser suite. With a test web app and API running, set `ANALYSIS_TEST_WEB_URL` to the test app address. Run `npm ci` and `npm test` in `tests/browser` to check manual entry and photo scanning in Chrome. Maven also runs the Cucumber scoring scenarios.
 
 Use `flutter devices` to find a mobile target. Start it with `flutter run -d <device> --dart-define=ANALYSIS_API_URL=<api-url>`. Use an API address the device can reach. Android needs the Android SDK and JDK 17. iOS needs macOS and Xcode. To run the checks, use `flutter analyze`, `flutter test`, and `flutter build web --release`.
 
