@@ -7,7 +7,7 @@ Cosmetic Analysis reads cosmetic product labels and checks ingredients against a
 | Area | Available today | Planned for V2 |
 |---|---|---|
 | Backend | The existing Python API and a Java 17 Spring Boot API with ingredient analysis | Rule-based ingredient scoring |
-| Data | SQLite for Python. PostgreSQL and Flyway for Java, with an optional import of the old catalog | Build our own reviewed ingredient catalog and tags |
+| Data | PostgreSQL and Flyway for Java, with the old catalog and 30,418 published EU glossary entries | Add reviewed ingredient aliases, descriptions, and evidence |
 | Client | Flutter Mobile and Flutter Web use the Java API without an account | Improve OCR and add web photo scanning |
 | Analysis | The Java API returns exact matches, alias matches, and possible spelling matches | Add ingredient tags and an average score from 0 to 5 |
 
@@ -29,7 +29,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start-dev.ps1
 
 This command sets the execution policy for the new PowerShell process only. On the first run, enter the PostgreSQL password at the hidden prompt. After a successful database login, the script saves an encrypted Windows credential in the ignored `.env.dev.credential` file. Only the same Windows account on the same computer can use it. Run with `-UpdateCredential` after changing the database password. You can also set `DB_USERNAME` and `DB_PASSWORD` in the current PowerShell session to use them without saving them.
 
-The script starts PostgreSQL if needed, checks the catalog, and imports missing catalog data with the existing importer. It starts the API and serves Flutter Web from the local build. It builds missing files and checks the API health, browser origin, and a sample analysis before opening `http://localhost:7357`. A compatible service that is already running can continue to run. An unrelated service on either port must be resolved before the app can use that port.
+The script starts PostgreSQL if needed and loads the old catalog and EU glossary when they are missing. It starts the API and serves Flutter Web from the local build. It checks the API health, browser origin, and a sample analysis before opening `http://localhost:7357`. A compatible service that is already running can continue to run. An unrelated service on either port must be resolved before the app can use that port.
 
 The API uses port `8080` and PostgreSQL uses port `5432`. Keep the web address as `http://localhost:7357` so it matches the allowed origin. For a different PostgreSQL installation, pass `-PostgresService` and `-PostgresBin`. Pass `-NoBrowser` to run the startup checks without opening a browser. Launcher logs are under `backend-java/target`.
 
@@ -78,6 +78,12 @@ java -jar target/backend-java-0.1.0-SNAPSHOT.jar --spring.main.web-application-t
 ```
 
 The import keeps existing records and reports ingredient names it could not match. The old catalog is marked as unverified. The import leaves out the old scores and safety claims.
+
+After the old catalog, load the bundled EU list of label names. The import can run again without adding duplicate records. The list helps the app match names. See the [catalog source and reuse notes](docs/DATABASE.md#resmî-ab-sözlüğü).
+
+```powershell
+java -jar target/backend-java-0.1.0-SNAPSHOT.jar --spring.main.web-application-type=none --catalog.glossary.enabled=true
+```
 
 Start the Java API and send a JSON request to `POST /api/v1/analysis`.
 

@@ -48,6 +48,7 @@ Bu seçeneklerin seçimi ve kurulumları V2 yayınlama planında değerlendirile
 Ürün sahibi tarafından belirlenen kapsam [PRODUCT_SCOPE.md](docs/PRODUCT_SCOPE.md) belgesindedir. Hesap, ürün önerisi, vegan/organik/doğal değerlendirme ve diğer kapsam dışı geliştirmeler bu planın parçası değildir. Mevcut işlevler izinsiz silinmez.
 
 1. Kaynakları ve kullanım koşulları doğrulanmış kendi bileşen kataloğumuzu ve çoklu etiket şemasını kur.
+   - AB sözlüğünün 30.418 numaralı girdisi için tekrar çalıştırılabilir aktarım ve kaynak takibi eklendi. Kanıt gerektiren alias, açıklama ve bilimsel etiket derlemesi devam ediyor.
 2. Mobil OCR doğruluğunu iyileştir ve ücretsiz web OCR akışını geliştir.
 3. Java kural tabanlı 0–5 puanlamasını ve ürün ortalamasını geliştir; bilinmeyen içerikleri ayrı tut.
 4. API ve Flutter sonuç ekranını etiketler ve puanlarla birleştir.

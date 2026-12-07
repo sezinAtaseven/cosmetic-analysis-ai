@@ -1,5 +1,12 @@
 # PostgreSQL veri modeli
 
+## Resmî AB sözlüğü
+
+- [AB 2025/1175](https://eur-lex.europa.eu/eli/dec_impl/2025/1175/oj/eng) kararının İngilizce ekindeki 30.418 numaralı ad satırı kullanılır. Kaynak Avrupa Komisyonudur. [EUR-Lex yeniden kullanım koşulları](https://eur-lex.europa.eu/content/legal-notice/legal-notice.html?locale=en) ve [2011/833/EU kararı](https://eur-lex.europa.eu/eli/dec/2011/833/oj/eng) bu aktarım için esas alındı.
+- [Yayınlar Ofisi Cellar XHTML belgesini](https://publications.europa.eu/resource/cellar/e1a01393-5d26-11f0-a9d0-01aa75ed71a1.0006.03/DOC_1) indirdikten sonra `python tools/extract_eu_glossary.py kaynak.xhtml backend-java/src/main/resources/catalog/eu-2025-1175.tsv` komutu numaraları ve etiket adlarını çıkarır. Biçim UTF-8 TSV'dir ve boşluklar normalleştirilir. Paketlenen dosyanın SHA-256 özeti `570bcca75cda8045d2fb6b3e76e0d4318c88177a364431cebded89de6098d466`.
+- Flyway V4, adı yayın girdi numarasıyla bileşene bağlar. Aktarım mevcut kanonik adları, eş anlamlıları, ürünleri ve kanıtları korur. Birden fazla kaynak girdisi aynı bileşene bağlanabilir. Sözlükte yer alan adlar, V3 alanında `UNVERIFIED` kalır. Bu alan bilimsel değerlendirme durumunu gösterir.
+- `ingredient_tag_evidence` tablosu etiket, kaynak, atıf, açıklama, kullanım koşulları ve inceleme durumunu kaydeder. PubChem için her sağlayıcının koşulları ayrı değerlendirilir. ECHA koşulları veri tabanının tamamının veya önemli kısmının toplu yeniden kullanımını kapsam dışında bırakır. SCCS görüşleri ve CIR değerlendirmeleri ayrı belge düzeyinde incelenecek. Bu aşamada bu kaynaklardan bilimsel iddia veya toplu veri eklenmedi. [PubChem kaynak koşulları](https://pubchem.ncbi.nlm.nih.gov/docs/data-sources) · [ECHA koşulları](https://echa.europa.eu/legal-notice)
+
 Flyway V1 katalog tablolarını, V2 kullanıcı ve tarama geçmişi tablolarını oluşturur. V3, bileşen ve ürün kaynak durumunu, ayrıca bileşen işlev etiketlerini ekler. Hibernate açılışta JPA eşlemelerini şemaya karşı doğrular. Şema değişiklikleri Flyway ile sürümlenir.
 
 ```mermaid

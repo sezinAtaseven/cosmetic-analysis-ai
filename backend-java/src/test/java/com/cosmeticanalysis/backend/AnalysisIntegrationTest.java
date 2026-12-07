@@ -1,6 +1,8 @@
 package com.cosmeticanalysis.backend;
 
 import com.cosmeticanalysis.backend.catalog.LegacyCatalogImporter;
+import com.cosmeticanalysis.backend.catalog.EuGlossaryImporter;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.Map;
@@ -30,6 +32,7 @@ class AnalysisIntegrationTest {
     private static final Path LEGACY_DATA = Path.of("..", "backend", "data");
 
     @Autowired private LegacyCatalogImporter importer;
+    @Autowired private EuGlossaryImporter glossary;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private JsonMapper mapper;
     @Autowired private WebApplicationContext context;
@@ -54,6 +57,20 @@ class AnalysisIntegrationTest {
                 .header("Origin", "https://other.example")
                 .header("Access-Control-Request-Method", "POST"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void importsTheOfficialGlossaryWithoutChangingLegacyRowsOrAddingClaims() throws IOException {
+        importer.importDirectory(LEGACY_DATA);
+        String aquaSource = jdbc.queryForObject(
+                "select source_ref from ingredients where normalized_name='aqua'", String.class);
+        var first = glossary.importGlossary();
+        assertThat(first.sourceEntries()).isEqualTo(30_418);
+        assertThat(first.addedIngredients()).isGreaterThan(30_000);
+        assertThat(glossary.importGlossary().addedIngredients()).isZero();
+        assertThat(jdbc.queryForObject("select source_ref from ingredients where normalized_name='aqua'",
+                String.class)).isEqualTo(aquaSource);
+        assertThat(jdbc.queryForObject("select count(*) from ingredient_tag_evidence", Integer.class)).isZero();
     }
 
     @Test

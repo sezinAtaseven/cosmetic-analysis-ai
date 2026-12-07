@@ -79,6 +79,12 @@ function Test-CatalogCounts([long[]]$Counts) {
     return ($Counts[0] -ge 106 -and $Counts[1] -ge 19 -and $Counts[2] -ge 154)
 }
 
+function Get-GlossaryCount {
+    $hasTable = Invoke-DatabaseQuery "select to_regclass('public.ingredient_source_entries') is not null;"
+    if ($hasTable -ne 't') { return 0 }
+    return [long](Invoke-DatabaseQuery "select count(*) from public.ingredient_source_entries where source_code = 'EU-2025-1175';")
+}
+
 $environmentNames = 'PGPASSWORD', 'DB_URL', 'DB_USERNAME', 'DB_PASSWORD', 'SERVER_ADDRESS', 'SERVER_PORT', 'ANALYSIS_WEB_ORIGIN'
 $originalEnvironment = @{}
 foreach ($name in $environmentNames) {
@@ -124,11 +130,22 @@ try {
 
     $counts = Get-CatalogCounts
     $catalogReady = Test-CatalogCounts $counts
-    if (!$catalogReady -or !(Test-LocalPort 8080)) {
+    $glossaryCount = Get-GlossaryCount
+    if (!$catalogReady -or $glossaryCount -ne 30418 -or !(Test-LocalPort 8080)) {
         $java = (Get-Command java.exe -CommandType Application | Select-Object -First 1).Source
         Push-Location $backendDir
         try {
-            if (!(Test-Path -LiteralPath $jar)) {
+            $jarReady = $false
+            if (Test-Path -LiteralPath $jar) {
+                Add-Type -AssemblyName System.IO.Compression.FileSystem
+                $archive = [IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $jar).Path)
+                try {
+                    $jarReady = $null -ne $archive.GetEntry('BOOT-INF/classes/catalog/eu-2025-1175.tsv')
+                } finally {
+                    $archive.Dispose()
+                }
+            }
+            if (!$jarReady) {
                 & .\mvnw.cmd -DskipTests package
                 if ($LASTEXITCODE -ne 0) { throw 'The backend build failed.' }
             }
@@ -141,11 +158,20 @@ try {
                     throw "The catalog is still incomplete. See $importLog."
                 }
             }
+            if ($glossaryCount -ne 30418) {
+                $glossaryLog = Join-Path $backendDir 'target/dev-glossary.log'
+                & $java -jar $jar --spring.main.web-application-type=none --catalog.glossary.enabled=true *> $glossaryLog
+                if ($LASTEXITCODE -ne 0) { throw "The glossary import failed. See $glossaryLog." }
+                $glossaryCount = Get-GlossaryCount
+                if ($glossaryCount -ne 30418) { throw "The glossary is incomplete. See $glossaryLog." }
+                $counts = Get-CatalogCounts
+            }
         } finally {
             Pop-Location
         }
     }
     Write-Host ("Catalog: {0} ingredients, {1} products, {2} product ingredients." -f $counts)
+    Write-Host "EU glossary: $glossaryCount source entries."
 
     if (Test-LocalPort 8080) {
         $health = Invoke-WebRequest -UseBasicParsing -Uri "$apiProbe/api/health" -TimeoutSec 5

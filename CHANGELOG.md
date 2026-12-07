@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- 30.418 resmî AB bileşen adı girdisinin tekrar çalıştırılabilir aktarımı ve Flyway V4 ile çoklu etiket, kaynak ve kanıt şeması eklendi. Windows başlatıcısı sözlüğü ilk kullanımda içe aktarıyor.
+
 - Güncel V2 ürün kapsamı belgelendi: ücretsiz OCR, kendi içerik kataloğu, çoklu etiketler, kural tabanlı 0–5 puanlama ve ürün ortalaması. Makine öğrenmesi sınıflandırıcısı ve kapsam dışı özellikler planlanmıyor. Bu değişiklik yalnızca dokümantasyonu kapsar.
 
 - Windows için `start-dev.ps1` eklendi. Başlatıcı PostgreSQL kataloğunu, Spring Boot sağlık yanıtını, CORS yapılandırmasını ve örnek analiz isteğini kontrol ederek Flutter Web'i açıyor. Yerel veritabanı kimlik bilgisi Windows hesabına bağlı şifrelemeyle saklanabiliyor.
