@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- Altı madde için daha kaynaklı etiket ve kullanım koşulu eklendi. Birden fazla dilde yazılan su etiketi eş anlamlı olarak tanınır. SCCS endokrin endişeleri, AB kullanım sınırları ve formül işlevleri kendi kaynaklarıyla gösterilir.
+
 - Açıklanabilir Java puanlama kuralları, ilk kaynaklı değerlendirmeler ve Flutter puan ekranı eklendi. Ürün puanı kanıtı olan benzersiz bileşenlerin ortalamasıdır. Ciddi endişeler ayrıca gösterilir. Cucumber puanlama senaryoları eklendi.
 
 - Flutter Web'e tarayıcıda ücretsiz Tesseract.js ile fotoğraftan metin okuma ve kontrast düzenleme eklendi. Mobil OCR daha büyük görüntüyü koruyor. Playwright manuel analiz ve sentetik etiket fotoğrafı akışlarını sınar.

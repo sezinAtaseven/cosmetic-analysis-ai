@@ -52,7 +52,7 @@ Bu seçeneklerin seçimi ve kurulumları V2 yayınlama planında değerlendirile
 2. Mobil OCR doğruluğunu iyileştir ve ücretsiz web OCR akışını geliştir.
    - Web fotoğraf seçimi, tarayıcıda Tesseract.js, kontrast düzenleme ve metin doğrulama akışı eklendi. Sentetik düşük kontrast örneğinde 5 bileşenin 4'ü doğrudan okundu. CI kodu için katalog doğrulama adayı üretildi. Fiziksel cihaz ve gerçek ambalaj örnekleriyle daha geniş ölçüm bekliyor.
 3. Java kural tabanlı 0–5 puanlamasını ve ürün ortalamasını geliştir; bilinmeyen içerikleri ayrı tut.
-   - İlk kural sürümü, sınırlar, tekil ortalama ve üç maddeye ait incelenmiş kanıtlar eklendi. Diğer bileşenlerin bilimsel incelemesi sürüyor.
+   - İlk kural sürümü, sınırlar, tekil ortalama ve dokuz maddeye ait incelenmiş kanıtlar eklendi. Diğer bileşenlerin bilimsel incelemesi sürüyor.
 4. API ve Flutter sonuç ekranını etiketler ve puanlarla birleştir.
    - API ve Flutter puanı, grupları, kaynakları ve kullanım koşullarını gösteriyor.
 5. Uçtan uca akışı ve regresyonları JUnit, Flutter testleri, Cucumber ve Playwright ile doğrula.

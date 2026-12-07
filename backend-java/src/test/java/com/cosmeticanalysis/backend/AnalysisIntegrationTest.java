@@ -60,6 +60,24 @@ class AnalysisIntegrationTest {
     }
 
     @Test
+    void readsMultilingualWaterAndKeepsEndocrineEvidenceVisible() throws Exception {
+        importer.importDirectory(LEGACY_DATA);
+        glossary.importGlossary();
+        var result = mvc.perform(post("/api/v1/analysis").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"text":"Aqua / Water / Eau, Water, Panthenol, Genistein, Tocopherol"}
+                        """)).andExpect(status().isOk()).andReturn();
+        var response = mapper.readTree(result.getResponse().getContentAsByteArray());
+        var product = response.required("productAssessment");
+        assertThat(product.required("scoredIngredients").asInt()).isEqualTo(4);
+        assertThat(product.required("score").asDouble()).isEqualTo(0.75);
+        assertThat(product.required("concerningIngredients").asInt()).isEqualTo(1);
+        var entries = response.required("items");
+        assertThat(entries.get(0).required("method").asString()).isEqualTo("ALIAS");
+        assertThat(entries.get(3).required("assessment").required("category").asString()).isEqualTo("CONCERN");
+    }
+
+    @Test
     void evaluatesOnlyReviewedMatchesAndCountsAnAliasOnce() throws Exception {
         importer.importDirectory(LEGACY_DATA);
         var result = mvc.perform(post("/api/v1/analysis").contentType(MediaType.APPLICATION_JSON)
