@@ -30,6 +30,8 @@ Java analiz motoru ve üyelik gerektirmeyen `POST /api/v1/analysis` hazır. Eski
 
 Sonraki aşamalar bilimsel kaynakların incelenmesi, eşleşmeyen katalog kayıtlarının çözülmesi ve Spring Security ile kimlik doğrulamasını kapsar. Flutter Mobile ve Flutter Web, Java REST sözleşmesini kullanıyor. Manuel giriş, mobil OCR düzeltme, kaynak detayı ve aday doğrulama akışları hazır. Fiziksel cihazla kamera, galeri ve ekran okuyucu kontrolleri bekliyor. Web’de manuel giriş kullanılıyor. [Arayüz kılavuzu](docs/UI_UX.md)
 
+Windows yerel geliştirme başlangıcı `start-dev.ps1` ile tek komuta alındı. Betik PostgreSQL kataloğunu, API sağlığını, analiz isteğini ve Flutter Web adresini denetler. [Başlatma kılavuzu](README.md#start-v2-on-windows)
+
 ## Planlanan yayınlama seçenekleri
 
 | Alan | Değerlendirilecek seçenek |

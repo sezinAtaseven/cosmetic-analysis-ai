@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- Windows için `start-dev.ps1` eklendi. Başlatıcı PostgreSQL kataloğunu, Spring Boot sağlık yanıtını, CORS yapılandırmasını ve örnek analiz isteğini kontrol ederek Flutter Web'i açıyor. Yerel veritabanı kimlik bilgisi Windows hesabına bağlı şifrelemeyle saklanabiliyor.
+
 - Flutter Material 3 arayüzü Java analiz API’sine bağlandı. Üyeliksiz manuel giriş, mobil etiket tarama, OCR düzeltme, sonuç, kaynak detayı ve aday doğrulama ekranları eklendi.
 - Web için manuel giriş, yapılandırılabilir API adresi ve analiz rotasına özel CORS ayarı eklendi. Klavye, büyük metin ve temel erişilebilirlik kontrolleri widget testlerine alındı.
 

@@ -11,6 +11,24 @@ Cosmetic Analysis reads cosmetic product labels and checks ingredients against a
 | Client | Flutter Mobile and Flutter Web use the Java API without an account | Improve the mobile flow after device testing |
 | Analysis | The Java API returns exact matches, alias matches, and possible spelling matches | Expand the catalog with reviewed sources and test more label examples |
 
+## Start V2 on Windows
+
+Install Java 17, PostgreSQL 17 (with its command-line tools), Flutter with Dart 3.10.8, and Python 3.12. Create the local `cosmetic_analysis` database and its `cosmetic_dev` login as described in the [database guide](docs/DATABASE.md).
+
+Open PowerShell in the repository root and run:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start-dev.ps1
+```
+
+This command sets the execution policy for the new PowerShell process only. On the first run, enter the PostgreSQL password at the hidden prompt. After a successful database login, the script saves an encrypted Windows credential in the ignored `.env.dev.credential` file. Only the same Windows account on the same computer can use it. Run with `-UpdateCredential` after changing the database password. You can also set `DB_USERNAME` and `DB_PASSWORD` in the current PowerShell session to use them without saving them.
+
+The script starts PostgreSQL if needed, checks the catalog, and imports missing catalog data with the existing importer. It starts the API and serves Flutter Web from the local build. It builds missing files and checks the API health, browser origin, and a sample analysis before opening `http://localhost:7357`. A compatible service that is already running can continue to run. An unrelated service on either port must be resolved before the app can use that port.
+
+The API uses port `8080` and PostgreSQL uses port `5432`. Keep the web address as `http://localhost:7357` so it matches the allowed origin. For a different PostgreSQL installation, pass `-PostgresService` and `-PostgresBin`. Pass `-NoBrowser` to run the startup checks without opening a browser. Launcher logs are under `backend-java/target`.
+
+The launcher reuses existing build files. After changing the Java or Flutter source, use the build commands below to refresh those files before starting the updated services. Use a separate database for the Java tests.
+
 ## Run the V2 Java backend
 
 Install a Java 17 JDK and PostgreSQL. The Maven Wrapper downloads Maven and the project dependencies on the first run.
