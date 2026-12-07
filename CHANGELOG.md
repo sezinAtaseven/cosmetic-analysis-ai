@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- AB 2023/1545 ekindeki kaynaklı koku alerjeni ve bildirim eşiği bilgileri toplu aktarıldı.
+
 - Tarihsel AB formül işlevleri ve CAS/EC kimlikleri toplu aktarıldı. Analiz ekranı puanlanan ve toplam benzersiz içerik sayılarını ve kısmi değerlendirmeyi gösteriyor.
 
 - Altı madde için daha kaynaklı etiket ve kullanım koşulu eklendi. Birden fazla dilde yazılan su etiketi eş anlamlı olarak tanınır. SCCS endokrin endişeleri, AB kullanım sınırları ve formül işlevleri kendi kaynaklarıyla gösterilir.

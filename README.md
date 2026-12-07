@@ -17,6 +17,8 @@ Take a photo of an ingredient list, read the text with OCR, and look up each ing
 
 We use free tools and a rule-based scoring system. The EU catalog gives sources for many ingredient functions. When only part of a label can be scored, the app shows a partial score and the number of ingredients it could score. See the [product scope](docs/PRODUCT_SCOPE.md) and [catalog source notes](docs/DATABASE.md#toplu-kanıt-kaynakları).
 
+EU fragrance allergen records include the label rules for products that stay on the skin and products that are rinsed off.
+
 ## Start V2 on Windows
 
 Install Java 17, PostgreSQL 17 (with its command-line tools), Flutter with Dart 3.10.8, and Python 3.12. Create the local `cosmetic_analysis` database and its `cosmetic_dev` login as described in the [database guide](docs/DATABASE.md).

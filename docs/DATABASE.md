@@ -6,6 +6,8 @@ V7, Avrupa Komisyonunun **2006/257/EC** kararındaki tarihsel INCI, CAS, EC ve f
 
 Resmî İngilizce XHTML, Yayınlar Ofisinin `https://publications.europa.eu/resource/celex/32006D0257` adresinden `Accept: application/xhtml+xml` ve `Accept-Language: en` başlıklarıyla alınabilir. `python tools/extract_eu_evidence.py functions kaynak.xhtml tools/eu_functions.sql çıktı.sql` aynı Flyway verisini üretir. `tools/catalog_coverage.sql`, erişilebilen katalogda kaynak, kanıt türü, kategori ve etiket başına benzersiz bileşenleri sayar.
 
+V8, **AB 2023/1545** Ek III koku alerjeni kayıtlarından, standart durulanan ve ciltte kalan ürün bildirim eşiklerini içeren satırları kullanır. Kaynak INCI adı ile eşleşir. Mevcut CAS veya EC verisi çelişiyorsa kayıt atlanır. Tek CAS ve tek EC ile iki kimlik birlikte tek bir tarihsel INCI adına karşılık geldiğinde kimlik eşleşmesi de kullanılabilir. Bildirim eşiği bir güvenlik sınırı değildir. CELEX `32023R1545` belgesi ve `allergens` seçeneği ile aynı SQL yeniden üretilebilir. [Resmî ek](https://eur-lex.europa.eu/eli/reg/2023/1545/oj/eng)
+
 ## Resmî AB sözlüğü
 
 - [AB 2025/1175](https://eur-lex.europa.eu/eli/dec_impl/2025/1175/oj/eng) kararının İngilizce ekindeki 30.418 numaralı ad satırı kullanılır. Kaynak Avrupa Komisyonudur. [EUR-Lex yeniden kullanım koşulları](https://eur-lex.europa.eu/content/legal-notice/legal-notice.html?locale=en) ve [2011/833/EU kararı](https://eur-lex.europa.eu/eli/dec/2011/833/oj/eng) bu aktarım için esas alındı.

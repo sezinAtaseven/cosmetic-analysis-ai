@@ -49,6 +49,7 @@ Bu seçeneklerin seçimi ve kurulumları V2 yayınlama planında değerlendirile
 
 1. Kaynakları ve kullanım koşulları doğrulanmış kendi bileşen kataloğumuzu ve çoklu etiket şemasını kur.
    - AB sözlüğünün 30.418 numaralı girdisi için tekrar çalıştırılabilir aktarım ve kaynak takibi eklendi. Kanıt gerektiren alias, açıklama ve bilimsel etiket derlemesi devam ediyor.
+   - Koku alerjeni ve etiket bildirim bilgileri AB 2023/1545 ekinden kimlik çelişkileri elenerek aktarılır.
 2. Mobil OCR doğruluğunu iyileştir ve ücretsiz web OCR akışını geliştir.
    - Web fotoğraf seçimi, tarayıcıda Tesseract.js, kontrast düzenleme ve metin doğrulama akışı eklendi. Sentetik düşük kontrast örneğinde 5 bileşenin 4'ü doğrudan okundu. CI kodu için katalog doğrulama adayı üretildi. Fiziksel cihaz ve gerçek ambalaj örnekleriyle daha geniş ölçüm bekliyor.
 3. Java kural tabanlı 0–5 puanlamasını ve ürün ortalamasını geliştir; bilinmeyen içerikleri ayrı tut.
