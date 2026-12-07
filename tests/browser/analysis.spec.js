@@ -21,9 +21,9 @@ test("manual entry analyzes a label through the live API", async ({ page }) => {
   expect((await response.json()).productAssessment).toMatchObject({
     score: 0.67, scoredIngredients: 3, concerningIngredients: 1,
   });
-  await expect(page.getByRole("group", { name: /0,67 \/ 5.*Dikkat gerektiren bileşen: 1/ })).toBeAttached();
+  await expect(page.getByRole("group", { name: /Kısmi değerlendirme.*Dikkat gerektiren bileşen: 1/ })).toBeAttached();
   await expect(page.getByRole("heading", { name: "Bilinmeyen içerikler" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Niacinamide Puan için/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Niacinamide/i })).toBeVisible();
 });
 
 test("a low-contrast label photo opens editable OCR text", async ({ page }) => {

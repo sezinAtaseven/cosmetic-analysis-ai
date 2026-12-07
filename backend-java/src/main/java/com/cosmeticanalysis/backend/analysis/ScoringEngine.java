@@ -24,31 +24,45 @@ public class ScoringEngine {
         if (evidence.isEmpty()) {
             return null;
         }
-        Set<String> codes = evidence.stream().map(Evidence::code).collect(Collectors.toSet());
+        Set<String> codes = evidence.stream().filter(Evidence::scoreEligible)
+                .map(Evidence::code).collect(Collectors.toSet());
         int points = codes.stream().mapToInt(code -> WEIGHTS.getOrDefault(code, 0)).sum();
         var category = evidence.stream().anyMatch(tag -> tag.category() == TagCategory.CONCERN)
                 ? Category.CONCERN
                 : evidence.stream().anyMatch(tag -> tag.category() == TagCategory.BENEFIT)
                     ? Category.BENEFIT : Category.NEUTRAL;
-        return new Assessment(Math.max(0, Math.min(5, points)), category, List.copyOf(evidence));
+        return new Assessment(codes.isEmpty() ? null : Math.max(0, Math.min(5, points)),
+                category, List.copyOf(evidence));
     }
 
     public ProductAssessment summarize(Map<String, Assessment> uniqueIngredients) {
-        int count = uniqueIngredients.size();
-        int sum = uniqueIngredients.values().stream().mapToInt(Assessment::score).sum();
+        return summarize(uniqueIngredients, uniqueIngredients.size());
+    }
+
+    public ProductAssessment summarize(Map<String, Assessment> uniqueIngredients, int totalIngredients) {
+        var scores = uniqueIngredients.values().stream().map(Assessment::score)
+                .filter(java.util.Objects::nonNull).mapToInt(Integer::intValue).summaryStatistics();
+        int count = Math.toIntExact(scores.getCount());
         var score = count == 0 ? null
-                : BigDecimal.valueOf(sum).divide(BigDecimal.valueOf(count), 2, RoundingMode.HALF_UP);
+                : BigDecimal.valueOf(scores.getSum()).divide(BigDecimal.valueOf(count), 2, RoundingMode.HALF_UP);
         int concerns = (int) uniqueIngredients.values().stream()
                 .filter(assessment -> assessment.category() == Category.CONCERN).count();
-        return new ProductAssessment(score, count, concerns, VERSION);
+        return new ProductAssessment(score, count, concerns, VERSION, totalIngredients,
+                count < totalIngredients);
     }
 
     public enum TagCategory { BENEFIT, CONCERN, FUNCTION }
     public enum Category { BENEFIT, CONCERN, NEUTRAL }
 
     public record Evidence(String code, TagCategory category, String explanation, String useConditions,
-                           String sourceTitle, String sourceUrl, String citation) {}
-    public record Assessment(int score, Category category, List<Evidence> tags) {}
+                           String sourceTitle, String sourceUrl, String citation, String evidenceKind,
+                           boolean scoreEligible) {
+        public Evidence(String code, TagCategory category, String explanation, String useConditions,
+                        String sourceTitle, String sourceUrl, String citation) {
+            this(code, category, explanation, useConditions, sourceTitle, sourceUrl, citation, "SCIENTIFIC", true);
+        }
+    }
+    public record Assessment(Integer score, Category category, List<Evidence> tags) {}
     public record ProductAssessment(BigDecimal score, int scoredIngredients, int concerningIngredients,
-                                    String ruleVersion) {}
+                                    String ruleVersion, int totalIngredients, boolean partial) {}
 }

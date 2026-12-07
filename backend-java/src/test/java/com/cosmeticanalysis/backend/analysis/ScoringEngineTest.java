@@ -11,6 +11,21 @@ class ScoringEngineTest {
     private final ScoringEngine engine = new ScoringEngine();
 
     @Test
+    void historicalFunctionCanBeDisplayedWithoutScoringIt() {
+        var surfactant = new ScoringEngine.Evidence("SURFACTANT", TagCategory.FUNCTION,
+                "Fixture", "", "Fixture", "", "Fixture", "FUNCTION", false);
+        var result = engine.assess(List.of(surfactant));
+        assertThat(result.score()).isNull();
+        assertThat(result.tags()).containsExactly(surfactant);
+        assertThat(engine.summarize(Map.of(), 1).partial()).isTrue();
+        var warning = engine.assess(List.of(new ScoringEngine.Evidence("IRRITATION",
+                TagCategory.CONCERN, "Fixture", "", "Fixture", "", "Fixture", "SCIENTIFIC", false)));
+        var product = engine.summarize(Map.of("example", warning), 1);
+        assertThat(product.score()).isNull();
+        assertThat(product.concerningIngredients()).isEqualTo(1);
+    }
+
+    @Test
     void capsScoresAndCountsEachTagOnlyOnce() {
         var humectant = tag("HUMECTANT", TagCategory.BENEFIT);
         assertThat(engine.assess(List.of(humectant, humectant)).score()).isEqualTo(2);

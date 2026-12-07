@@ -127,22 +127,25 @@ public class AnalysisService {
         var matchedNames = items.stream().filter(item -> item.ingredient() != null)
                 .map(item -> CatalogName.key(item.ingredient().inciName())).collect(Collectors.toSet());
         var reviewed = evidence.findReviewed(matchedNames);
-        var distinctScores = new HashMap<String, ScoringEngine.Assessment>();
+        var distinctAssessments = new HashMap<String, ScoringEngine.Assessment>();
+        var distinctMatches = new HashSet<String>();
         var assessedItems = items.stream().map(item -> {
             if (item.ingredient() == null) {
                 return item;
             }
             String name = CatalogName.key(item.ingredient().inciName());
+            String identity = name.equals("water") ? "aqua" : name;
+            distinctMatches.add(identity);
             var assessment = scoring.assess(reviewed.getOrDefault(name, List.of()));
             if (assessment != null) {
                 // Both names are published in the EU annex and refer to the same substance.
-                distinctScores.putIfAbsent(name.equals("water") ? "aqua" : name, assessment);
+                distinctAssessments.putIfAbsent(identity, assessment);
             }
             return new Item(item.fragments(), item.method(), item.similarity(), item.ingredient(),
                     item.uncertainty(), item.candidates(), item.sensitivityMatch(), assessment);
         }).toList();
         return new AnalysisResponse(assessedItems, coverage, new Claims(unknown, unknown, unknown), LIMITS,
-                scoring.summarize(distinctScores));
+                scoring.summarize(distinctAssessments, distinctMatches.size() + needsConfirmation + unmatched));
     }
 
     private static IngredientInfo info(Ingredient ingredient) {

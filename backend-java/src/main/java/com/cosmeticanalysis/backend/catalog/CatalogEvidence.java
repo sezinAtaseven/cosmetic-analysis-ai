@@ -32,7 +32,8 @@ public class CatalogEvidence {
         Map<String, List<Evidence>> evidence = new HashMap<>();
         jdbc.sql("""
                 SELECT coalesce(e.normalized_name, i.normalized_name) AS name, e.tag_code, t.category,
-                       e.explanation, e.use_conditions, s.title, s.source_url, e.citation
+                       e.explanation, e.use_conditions, s.title, s.source_url, e.citation,
+                       e.evidence_kind, e.score_eligible
                 FROM ingredient_tag_evidence e
                 LEFT JOIN ingredients i ON i.id = e.ingredient_id
                 JOIN ingredient_tags t ON t.code = e.tag_code
@@ -44,7 +45,8 @@ public class CatalogEvidence {
             evidence.computeIfAbsent(row.getString("name"), ignored -> new ArrayList<>())
                     .add(new Evidence(row.getString("tag_code"), TagCategory.valueOf(row.getString("category")),
                             row.getString("explanation"), row.getString("use_conditions"),
-                            row.getString("title"), row.getString("source_url"), row.getString("citation")));
+                            row.getString("title"), row.getString("source_url"), row.getString("citation"),
+                            row.getString("evidence_kind"), row.getBoolean("score_eligible")));
         });
         return evidence;
     }

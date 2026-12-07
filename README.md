@@ -15,7 +15,7 @@ Cosmetic Analysis reads cosmetic product labels and checks ingredients against a
 
 Take a photo of an ingredient list, read the text with OCR, and look up each ingredient in our own catalog. The app shows benefits, neutral functions, and concerns when it has reviewed evidence. The score is an average for unique ingredients with enough evidence. It is the app's own ingredient rating. It cannot tell you whether a product is safe.
 
-We use free tools and a rule-based scoring system. Nine substances have reviewed evidence so far, including water, glycerin, and panthenol. The glossary covers many more ingredient names. See the [product scope](docs/PRODUCT_SCOPE.md).
+We use free tools and a rule-based scoring system. The EU catalog gives sources for many ingredient functions. When only part of a label can be scored, the app shows a partial score and the number of ingredients it could score. See the [product scope](docs/PRODUCT_SCOPE.md) and [catalog source notes](docs/DATABASE.md#toplu-kanıt-kaynakları).
 
 ## Start V2 on Windows
 

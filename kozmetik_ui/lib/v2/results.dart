@@ -176,7 +176,11 @@ class _ProductScore extends StatelessWidget {
         else
           const Text('Puan için yeterli kanıt bulunamadı.'),
         const SizedBox(height: 8),
-        Text('Puanlanan benzersiz bileşen: ${assessment.scored}'),
+        if (assessment.partial && assessment.score != null)
+          const Text('Kısmi değerlendirme'),
+        Text(
+          'Puanlanan benzersiz bileşen: ${assessment.scored} / ${assessment.total}',
+        ),
         const Text(
           'Bu puan uygulamanın içerik değerlendirmesidir. Ürün güvenliği garantisi değildir.',
         ),
@@ -256,9 +260,10 @@ class _AssessmentGroups extends StatelessWidget {
                     'Yazım adaylarını incele.',
                   _ => 'Katalogda eşleşme yok.',
                 }),
-                trailing: item.assessment == null
-                    ? const Icon(Icons.chevron_right)
-                    : Text('${item.assessment!.score} / 5'),
+                trailing: switch (item.assessment?.score) {
+                  final score? => Text('$score / 5'),
+                  _ => const Icon(Icons.chevron_right),
+                },
                 onTap: () => open(item),
               ),
             const SizedBox(height: 12),
@@ -290,8 +295,12 @@ String _tagLabel(String code) =>
       'PRESERVATIVE': 'Koruyucu',
       'PH_ADJUSTER': 'pH düzenleyici',
       'COLORANT': 'Renklendirici',
+      'SURFACTANT': 'Yüzey aktif madde',
+      'CLEANSING': 'Temizleyici',
+      'SKIN_CONDITIONING': 'Cilt kondisyonlama',
+      'HAIR_CONDITIONING': 'Saç kondisyonlama',
     }[code] ??
-    code;
+    code.replaceFirst('FUNCTION_', '').replaceAll('_', ' ').toLowerCase();
 
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle(this.title);

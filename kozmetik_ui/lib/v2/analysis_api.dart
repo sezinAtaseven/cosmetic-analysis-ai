@@ -43,7 +43,7 @@ class IngredientTag {
 
 class IngredientAssessment {
   IngredientAssessment.fromJson(Map<String, dynamic> json)
-    : score = json['score'] as int,
+    : score = json['score'] as int?,
       category = switch (json['category']) {
         'BENEFIT' => AssessmentCategory.benefit,
         'CONCERN' => AssessmentCategory.concern,
@@ -54,7 +54,7 @@ class IngredientAssessment {
           .map((tag) => IngredientTag.fromJson(tag as Map<String, dynamic>))
           .toList(growable: false);
 
-  final int score;
+  final int? score;
   final AssessmentCategory category;
   final List<IngredientTag> tags;
 }
@@ -63,11 +63,14 @@ class ProductAssessment {
   ProductAssessment.fromJson(Map<String, dynamic> json)
     : score = (json['score'] as num?)?.toDouble(),
       scored = json['scoredIngredients'] as int,
+      total = (json['totalIngredients'] ?? json['scoredIngredients']) as int,
+      partial = json['partial'] == true,
       concerns = json['concerningIngredients'] as int,
       ruleVersion = json['ruleVersion'] as String;
 
   final double? score;
-  final int scored, concerns;
+  final int scored, total, concerns;
+  final bool partial;
   final String ruleVersion;
 }
 
