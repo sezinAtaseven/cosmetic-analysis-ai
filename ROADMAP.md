@@ -42,3 +42,15 @@ Windows yerel geliştirme başlangıcı `start-dev.ps1` ile tek komuta alındı.
 | Otomasyon | GitHub Actions ile test, derleme ve yayın akışları |
 
 Bu seçeneklerin seçimi ve kurulumları V2 yayınlama planında değerlendirilecek.
+
+## Güncel V2 ürün planı (önceki kapsamı günceller)
+
+Ürün sahibi tarafından belirlenen kapsam [PRODUCT_SCOPE.md](docs/PRODUCT_SCOPE.md) belgesindedir. Hesap, ürün önerisi, vegan/organik/doğal değerlendirme ve diğer kapsam dışı geliştirmeler bu planın parçası değildir. Mevcut işlevler izinsiz silinmez.
+
+1. Kaynakları ve kullanım koşulları doğrulanmış kendi bileşen kataloğumuzu ve çoklu etiket şemasını kur.
+2. Mobil OCR doğruluğunu iyileştir ve ücretsiz web OCR akışını geliştir.
+3. Java kural tabanlı 0–5 puanlamasını ve ürün ortalamasını geliştir; bilinmeyen içerikleri ayrı tut.
+4. API ve Flutter sonuç ekranını etiketler ve puanlarla birleştir.
+5. Uçtan uca akışı ve regresyonları JUnit, Flutter testleri, Cucumber ve Playwright ile doğrula.
+
+Bütçe 0 TL. Sınıflandırıcı model eğitimi kapsam dışıdır. Küçük, test edilmiş ve belgelenmiş değişiklikler ayrı commit'lerle develop/v2 dalına gönderilir. Bu plan kaydı, uygulama özelliklerinin tamamlandığı anlamına gelmez.

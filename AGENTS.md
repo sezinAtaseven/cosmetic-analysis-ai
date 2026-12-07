@@ -18,3 +18,10 @@
 - Abartılı, akademik veya kalıplaşmış tanıtım dilinden ve emojilerden kaçın.
 - Tamamlanan özellikleri ve planlanan özellikleri ayrı göster.
 - Geliştirme raporlarını Türkçe sun.
+
+## Güncel ürün kapsamı
+
+- Ürün hedefi için docs/PRODUCT_SCOPE.md dosyasını esas al; önceki planlarla çelişirse bu güncel kapsam geçerlidir.
+- Yalnızca fotoğraftan OCR, kendi içerik kataloğumuz, çoklu içerik etiketleri, 0–5 puanlama ve ortalama ürün puanı üzerinde çalış.
+- Makine öğrenmesi sınıflandırıcısı eğitme veya ücretli API, veri, GPU ve barındırma kullanma.
+- Ürün sahibinin istemediği özellikleri ekleme. Her küçük, doğrulanmış geliştirmeyi ayrı commit olarak develop/v2 dalına gönder; master dalını koru. Mevcut testleri koru. Başarısız veya çalıştırılamayan kontrolleri açıkça belirt.

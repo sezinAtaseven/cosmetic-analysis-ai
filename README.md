@@ -6,10 +6,16 @@ Cosmetic Analysis reads cosmetic product labels and checks ingredients against a
 
 | Area | Available today | Planned for V2 |
 |---|---|---|
-| Backend | The existing Python API and a Java 17 Spring Boot API with ingredient analysis | Account features with Spring Security |
-| Data | SQLite for Python. PostgreSQL and Flyway for Java, with an optional import of the old catalog | Add reviewed ingredient sources and resolve missing catalog names |
-| Client | Flutter Mobile and Flutter Web use the Java API without an account | Improve the mobile flow after device testing |
-| Analysis | The Java API returns exact matches, alias matches, and possible spelling matches | Expand the catalog with reviewed sources and test more label examples |
+| Backend | The existing Python API and a Java 17 Spring Boot API with ingredient analysis | Rule-based ingredient scoring |
+| Data | SQLite for Python. PostgreSQL and Flyway for Java, with an optional import of the old catalog | Build our own reviewed ingredient catalog and tags |
+| Client | Flutter Mobile and Flutter Web use the Java API without an account | Improve OCR and add web photo scanning |
+| Analysis | The Java API returns exact matches, alias matches, and possible spelling matches | Add ingredient tags and an average score from 0 to 5 |
+
+## V2 goal
+
+Take a photo of an ingredient list, read the text with OCR, and look up each ingredient in our own catalog. The planned analysis will show useful, neutral and potentially concerning properties. Each ingredient with enough evidence will get a score from 0 to 5. The product score will be the average of these scores. This is our own ingredient rating, not a product safety rating. These features are not complete yet.
+
+We will use free tools and a rule-based scoring system. We do not plan to train a new ingredient classification model. See the [product scope](docs/PRODUCT_SCOPE.md).
 
 ## Start V2 on Windows
 
