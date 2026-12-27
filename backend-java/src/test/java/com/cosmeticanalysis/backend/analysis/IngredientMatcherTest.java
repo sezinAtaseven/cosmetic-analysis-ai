@@ -25,6 +25,8 @@ class IngredientMatcherTest {
         var rows = List.of(
                 new Expected("aqua", Method.EXACT, aqua),
                 new Expected("water", Method.ALIAS, aqua),
+                new Expected("glyceirn", Method.FUZZY, glycerin),
+                new Expected("glycer1n", Method.FUZZY, glycerin),
                 new Expected("glycerln", Method.FUZZY, glycerin),
                 new Expected("limonene", Method.EXACT, limonene),
                 new Expected("ci 77492", Method.NONE, null),

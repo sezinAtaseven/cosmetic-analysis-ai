@@ -54,9 +54,19 @@ public class ScoringEngine {
     public enum TagCategory { BENEFIT, CONCERN, FUNCTION }
     public enum Category { BENEFIT, CONCERN, NEUTRAL }
 
+    public enum Concern { HIGH, CAUTION, LOW, UNKNOWN }
+
     public record Evidence(String code, TagCategory category, String explanation, String useConditions,
                            String sourceTitle, String sourceUrl, String citation, String evidenceKind,
-                           boolean scoreEligible) {
+                           boolean scoreEligible, String evidenceLevel, Concern concernLevel,
+                           java.time.LocalDate updatedOn, String sourceRelease) {
+        public Evidence(String code, TagCategory category, String explanation, String useConditions,
+                        String sourceTitle, String sourceUrl, String citation, String evidenceKind,
+                        boolean scoreEligible) {
+            this(code, category, explanation, useConditions, sourceTitle, sourceUrl, citation, evidenceKind,
+                    scoreEligible, "DESCRIPTIVE", Concern.UNKNOWN, null, "");
+        }
+
         public Evidence(String code, TagCategory category, String explanation, String useConditions,
                         String sourceTitle, String sourceUrl, String citation) {
             this(code, category, explanation, useConditions, sourceTitle, sourceUrl, citation, "SCIENTIFIC", true);

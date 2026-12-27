@@ -12,14 +12,29 @@ import org.springframework.stereotype.Component;
 public class IngredientTextParser {
 
     private static final Pattern HEADING = Pattern.compile(
-            "(?iu)^\\s*(?:ingredients?|içindekiler|bileşenler|composition|inci)\\s*[:：]\\s*");
+            "(?iu)(?<![\\p{L}\\p{N}])(?:[i1l]ngred[i1l]ents?|i[çc]indekiler|bileşenler|composition|inci)"
+            + "\\h*(?:[:：]|\\R|\\h+-\\h+)\\s*");
+    private static final Pattern FOOTER = Pattern.compile(
+            "(?iu)(?:^|[\\r\\n.;]|\\h+(?=[\\p{L} ]{3,24}[:：]))\\h*"
+            + "(?:directions|how to use|usage|warnings?|caution|kullanım(?: talimatı| şekli)?|uyarılar?"
+            + "|adres|address|manufacturer|manufactured by|distributed by|üretici|made in|www\\."
+            + "|https?://|net wt|net miktar|benefits|faydaları|dermatologically tested|for external use)"
+            + "(?=[\\s:：]|$|(?<=\\.|/))");
     private static final Pattern LABEL = Pattern.compile("[\\p{L}\\p{M}\\p{N} ()\\[\\]{},.'+/&%\\-]+");
     private static final Pattern LOCANTS = Pattern.compile("\\h*\\p{Nd}+(?:\\h*[,，]\\h*\\p{Nd}+)*\\h*[-－‐‑–−]");
     private static final int MAX_FRAGMENT_LENGTH = 160;
 
     public List<Fragment> parse(String text, Set<String> knownNames) {
         var heading = HEADING.matcher(text);
-        int headingEnd = heading.find() ? heading.end() : 0;
+        int headingEnd = 0;
+        if (heading.find()) {
+            text = text.substring(heading.start());
+            headingEnd = heading.end() - heading.start();
+        }
+        var footer = FOOTER.matcher(text).region(headingEnd, text.length());
+        if (footer.find()) {
+            text = text.substring(0, footer.start());
+        }
         boolean[] paired = pairedBrackets(text);
         var parts = split(text, headingEnd, paired);
         var result = new ArrayList<Fragment>();

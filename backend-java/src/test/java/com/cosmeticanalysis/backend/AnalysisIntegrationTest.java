@@ -44,6 +44,27 @@ class AnalysisIntegrationTest {
     }
 
     @Test
+    void exposesReviewedLevelsAndKeepsUnconfirmedNamesGrey() throws Exception {
+        importer.importDirectory(LEGACY_DATA);
+        glossary.importGlossary();
+        var result = mvc.perform(post("/api/v1/analysis").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"text":"Brand\\nIngredients: Aqua, Glycerin, Genistein, Glycer1n, Unknown XYZ. Directions: rinse"}
+                        """)).andExpect(status().isOk()).andReturn();
+        var items = mapper.readTree(result.getResponse().getContentAsByteArray()).required("items");
+        assertThat(items.size()).isEqualTo(5);
+        assertThat(items.get(0).required("concern").asString()).isEqualTo("UNKNOWN");
+        assertThat(items.get(1).required("concern").asString()).isEqualTo("LOW");
+        assertThat(items.get(2).required("concern").asString()).isEqualTo("CAUTION");
+        assertThat(items.get(3).required("concern").asString()).isEqualTo("UNKNOWN");
+        assertThat(items.get(4).required("concern").asString()).isEqualTo("UNKNOWN");
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM ingredient_tag_evidence WHERE tag_code='PROHIBITED'
+                AND concern_level='HIGH' AND updated_on IS NOT NULL AND evidence_level='REGULATION'
+                """, Integer.class)).isEqualTo(1);
+    }
+
+    @Test
     void permitsAnalysisPreflightOnlyFromTheConfiguredWebOrigin() throws Exception {
         mvc.perform(options("/api/v1/analysis")
                 .header("Origin", "http://localhost:7357")

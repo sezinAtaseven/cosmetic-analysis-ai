@@ -33,7 +33,7 @@ public class CatalogEvidence {
         jdbc.sql("""
                 SELECT coalesce(e.normalized_name, i.normalized_name) AS name, e.tag_code, t.category,
                        e.explanation, e.use_conditions, s.title, s.source_url, e.citation,
-                       e.evidence_kind, e.score_eligible
+                       e.evidence_kind, e.score_eligible, e.evidence_level, e.concern_level, e.updated_on, s.release
                 FROM ingredient_tag_evidence e
                 LEFT JOIN ingredients i ON i.id = e.ingredient_id
                 JOIN ingredient_tags t ON t.code = e.tag_code
@@ -46,7 +46,10 @@ public class CatalogEvidence {
                     .add(new Evidence(row.getString("tag_code"), TagCategory.valueOf(row.getString("category")),
                             row.getString("explanation"), row.getString("use_conditions"),
                             row.getString("title"), row.getString("source_url"), row.getString("citation"),
-                            row.getString("evidence_kind"), row.getBoolean("score_eligible")));
+                            row.getString("evidence_kind"), row.getBoolean("score_eligible"),
+                            row.getString("evidence_level"),
+                            com.cosmeticanalysis.backend.analysis.ScoringEngine.Concern.valueOf(row.getString("concern_level")),
+                            row.getObject("updated_on", java.time.LocalDate.class), row.getString("release")));
         });
         return evidence;
     }

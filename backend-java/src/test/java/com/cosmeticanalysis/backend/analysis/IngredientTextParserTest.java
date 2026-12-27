@@ -11,6 +11,14 @@ class IngredientTextParserTest {
     private final IngredientTextParser parser = new IngredientTextParser();
 
     @Test
+    void isolatesLabelSection() {
+        assertThat(parser.parse("Marka\nİçindekiler\nAqua, Glycerin. Kullanım şekli: masaj", Set.of()))
+                .extracting(Fragment::key).containsExactly("aqua", "glycerin");
+        assertThat(parser.parse("New formula INGREDIENTS: Aqua\nAddress: London", Set.of()))
+                .extracting(Fragment::key).containsExactly("aqua");
+    }
+
+    @Test
     void preservesOriginalSpansAndHandlesUnicodeAndLineEndings() {
         var fragments = parser.parse("İÇİNDEKİLER: ＡＱＵＡ，\r\n  GlyceRin.;\nCI 77491", Set.of());
         assertThat(fragments).extracting(Fragment::key).containsExactly("aqua", "glycerin", "ci 77491");

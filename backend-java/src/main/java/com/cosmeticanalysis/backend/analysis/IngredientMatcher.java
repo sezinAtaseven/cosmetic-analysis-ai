@@ -39,7 +39,10 @@ public class IngredientMatcher {
         }
 
         int maxEdits = key.length() >= 12 ? 2 : 1;
-        String digits = digits(key);
+        // A digit between letters can be an OCR glyph. Never rewrite numeric locants or CI identifiers.
+        String query = key.replaceAll("(?<=[a-z])0(?=[a-z])", "o")
+                .replaceAll("(?<=[a-z])1(?=[a-z])", "i");
+        String digits = digits(query);
         var candidates = key.length() < 5 ? List.<Candidate>of() : canonical.entrySet().stream()
                 .filter(entry -> Math.abs(key.length() - entry.getKey().length()) <= maxEdits)
                 .filter(entry -> digits.equals(digits(entry.getKey())))
@@ -74,6 +77,7 @@ public class IngredientMatcher {
 
     private static int editDistance(String left, String right) {
         int[] previous = new int[right.length() + 1];
+        int[] older = new int[right.length() + 1];
         int[] current = new int[right.length() + 1];
         for (int col = 0; col <= right.length(); col++) {
             previous[col] = col;
@@ -84,8 +88,13 @@ public class IngredientMatcher {
                 int cost = left.charAt(row - 1) == right.charAt(col - 1) ? 0 : 1;
                 current[col] = Math.min(Math.min(previous[col] + 1, current[col - 1] + 1),
                         previous[col - 1] + cost);
+                if (row > 1 && col > 1 && left.charAt(row - 1) == right.charAt(col - 2)
+                        && left.charAt(row - 2) == right.charAt(col - 1)) {
+                    current[col] = Math.min(current[col], older[col - 2] + 1);
+                }
             }
-            int[] swap = previous;
+            int[] swap = older;
+            older = previous;
             previous = current;
             current = swap;
         }
