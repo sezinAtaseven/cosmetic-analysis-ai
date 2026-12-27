@@ -1,3 +1,4 @@
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/material.dart';
 
 import 'analysis_api.dart';
@@ -8,14 +9,20 @@ class ResultsScreen extends StatelessWidget {
     super.key,
     required this.report,
     required this.original,
+    this.confidence,
+    this.fromPhoto = false,
   });
   final AnalysisReport report;
   final String original;
+  final int? confidence;
+  final bool fromPhoto;
 
   @override
   Widget build(BuildContext context) {
     final coverage = report.coverage;
     final assessment = report.assessment;
+    final partial = report.items.any((i) => i.concern == Concern.unknown);
+    final reviewed = report.items.any((e) => e.hasReview);
     final results = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -43,7 +50,12 @@ class ResultsScreen extends StatelessWidget {
                     'Katalogda doğrudan eşleşme bulunamadı. Yazımı ve varsa adayları kontrol et.',
               ),
             ),
-          if (assessment != null)
+          if (reviewed)
+            _Distribution(
+              items: report.items,
+              open: (item) => _open(context, item),
+            )
+          else if (assessment != null)
             _AssessmentGroups(
               items: report.items,
               open: (item) => _open(context, item),
@@ -98,7 +110,29 @@ class ResultsScreen extends StatelessWidget {
             'Analiz sonuçları',
             'Etiket adlarını, önerileri ve katalog kaynaklarını incele.',
           )
-        else
+        else if (reviewed) ...[
+          const PageHeading(
+            'İçerik haritası',
+            'Renkler maddeye ait kanıtları özetler. Oran ve maruz kalma bilinmeden ürün güvenliği belirlenemez.',
+          ),
+          if (fromPhoto)
+            Text(
+              confidence == null
+                  ? 'OCR güveni bu cihazda ölçülmedi.'
+                  : 'Fotoğrafın OCR güveni: %$confidence · İlk okumanın genel tahmini.',
+            ),
+          if (partial || assessment.concerns > 0)
+            Semantics(
+              container: true,
+              child: Text(
+                [
+                  if (partial) 'Kısmi değerlendirme',
+                  if (assessment.concerns > 0)
+                    'Dikkat gerektiren bileşen: ${assessment.concerns}',
+                ].join(' · '),
+              ),
+            ),
+        ] else
           _ProductScore(assessment),
         const SizedBox(height: 14),
         Align(
@@ -117,7 +151,16 @@ class ResultsScreen extends StatelessWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _CoveragePanel(coverage),
+                  if (reviewed)
+                    ExpansionTile(
+                      tilePadding: EdgeInsets.zero,
+                      title: Text(
+                        'Katalog eşleşmesi · ${coverage.matched} / ${coverage.uniqueValid}',
+                      ),
+                      children: [_CoveragePanel(coverage)],
+                    )
+                  else
+                    _CoveragePanel(coverage),
                   const SizedBox(height: 20),
                   results,
                   if (assessment == null) _ClaimsPanel(report: report),
@@ -153,6 +196,170 @@ class ResultsScreen extends StatelessWidget {
     );
     if (!context.mounted || candidate == null) return;
     Navigator.pop(context, report.applyCandidate(original, item, candidate));
+  }
+}
+
+extension on Concern {
+  String get label => switch (this) {
+    Concern.high => 'Yüksek endişe',
+    Concern.caution => 'Dikkat',
+    Concern.low => 'Düşük endişe',
+    Concern.unknown => 'Yetersiz veri',
+  };
+  Color get color => switch (this) {
+    Concern.high => const Color(0xffff8983),
+    Concern.caution => sun,
+    Concern.low => const Color(0xff8fdaa2),
+    Concern.unknown => const Color(0xffd5d8db),
+  };
+}
+
+class _Distribution extends StatefulWidget {
+  const _Distribution({required this.items, required this.open});
+  final List<AnalysisItem> items;
+  final ValueChanged<AnalysisItem> open;
+  @override
+  State<_Distribution> createState() => _DistributionState();
+}
+
+class _DistributionState extends State<_Distribution> {
+  Concern? selected;
+  @override
+  Widget build(BuildContext context) {
+    final items = widget.items;
+    final counts = {
+      for (final level in Concern.values)
+        level: items.where((item) => item.concern == level).length,
+    };
+    final covered = items.length - counts[Concern.unknown]!;
+    final visible = items.where(
+      (item) => selected == null || item.concern == selected,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Panel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _SectionTitle(
+                'Kanıt kapsamı · $covered / ${items.length} etiket adı',
+              ),
+              const SizedBox(height: 16),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: Row(
+                  children: [
+                    for (final entry in counts.entries)
+                      if (entry.value > 0)
+                        Expanded(
+                          flex: entry.value,
+                          child: Container(height: 26, color: entry.key.color),
+                        ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  ChoiceChip(
+                    label: const Text('Tümü'),
+                    selected: selected == null,
+                    onSelected: (_) => setState(() => selected = null),
+                  ),
+                  for (final entry in counts.entries)
+                    ChoiceChip(
+                      avatar: CircleAvatar(backgroundColor: entry.key.color),
+                      label: Text('${entry.key.label} · ${entry.value}'),
+                      selected: selected == entry.key,
+                      onSelected: (v) =>
+                          setState(() => selected = v ? entry.key : null),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Gri, yetersiz kanıt veya doğrulanmamış ad demektir. Yeşil yalnızca kaynaktaki koşullarda geçerlidir.',
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        if (visible.isEmpty) const Text('Bu kategoride içerik yok.'),
+        for (final known in [true, false]) ...[
+          if (!known && visible.any((i) => i.ingredient == null))
+            const _SectionTitle('Bilinmeyen içerikler'),
+          for (final item in visible.where(
+            (i) => (i.ingredient != null) == known,
+          ))
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Material(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(22),
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  title: Text(
+                    item.ingredient?.name ?? item.label,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 6),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: item.concern.color,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 4,
+                            horizontal: 10,
+                          ),
+                          child: Text(
+                            item.concern.label,
+                            style: const TextStyle(
+                              color: charcoal,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(switch (item.method) {
+                        MatchMethod.exact => 'Tam ad eşleşmesi',
+                        MatchMethod.alias => 'Eş anlamlı ad',
+                        MatchMethod.fuzzy =>
+                          'Yazım benzerliği %${((item.similarity ?? 0) * 100).round()} · Öneriyi kontrol et',
+                        _ => 'Adı kontrol et',
+                      }),
+                      if (item.assessment case final a?)
+                        Text(
+                          a.tags
+                              .map((tag) => _tagLabel(tag.code))
+                              .toSet()
+                              .join(' · '),
+                        ),
+                    ],
+                  ),
+                  trailing: const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 16,
+                  ),
+                  onTap: () => widget.open(item),
+                ),
+              ),
+            ),
+        ],
+      ],
+    );
   }
 }
 
@@ -275,14 +482,16 @@ class _AssessmentGroups extends StatelessWidget {
 
 String _tagLabel(String code) =>
     const {
+      'ASSESSED_USE': 'İncelenen kullanım koşulları',
+      'PROHIBITED': 'AB’de yasaklı kullanım',
       'MOISTURIZING': 'Nemlendirici',
       'HUMECTANT': 'Nem tutucu',
       'ANTIOXIDANT': 'Antioksidan',
       'BARRIER_SUPPORT': 'Bariyer desteği',
       'EMOLLIENT': 'Yumuşatıcı',
       'SOOTHING': 'Yatıştırıcı',
-      'ENDOCRINE_CONCERN': 'Endokrin sistem endişesi',
-      'CARCINOGENICITY': 'Kanserojenlik endişesi',
+      'ENDOCRINE_CONCERN': 'Olası endokrin etki',
+      'CARCINOGENICITY': 'Kanserojenlik sınıflandırması',
       'POTENTIAL_ALLERGEN': 'Potansiyel alerjen',
       'IRRITATION': 'Tahriş potansiyeli',
       'HARSH_SURFACTANT': 'Sert yüzey aktif madde',
@@ -295,6 +504,56 @@ String _tagLabel(String code) =>
       'PRESERVATIVE': 'Koruyucu',
       'PH_ADJUSTER': 'pH düzenleyici',
       'COLORANT': 'Renklendirici',
+      'FUNCTION_ABRASIVE': 'Aşındırıcı',
+      'FUNCTION_ABSORBENT': 'Emici',
+      'FUNCTION_ANTICAKING': 'Topaklanmayı önler',
+      'FUNCTION_ANTICORROSIVE': 'Korozyon önleyici',
+      'FUNCTION_ANTIDANDRUFF': 'Kepek karşıtı',
+      'FUNCTION_ANTIFOAMING': 'Köpük önleyici',
+      'FUNCTION_ANTIMICROBIAL': 'Mikrop karşıtı',
+      'FUNCTION_ANTIPERSPIRANT': 'Terlemeyi azaltır',
+      'FUNCTION_ANTIPLAQUE': 'Diş plağı karşıtı',
+      'FUNCTION_ANTISEBORRHOEIC': 'Sebum düzenleyici',
+      'FUNCTION_ANTISTATIC': 'Elektriklenmeyi önler',
+      'FUNCTION_ASTRINGENT': 'Büzücü',
+      'FUNCTION_BINDING': 'Bağlayıcı',
+      'FUNCTION_BLEACHING': 'Ağartıcı',
+      'FUNCTION_BULKING': 'Hacim artırıcı',
+      'FUNCTION_CHELATING': 'Metal iyonlarını bağlar',
+      'FUNCTION_DENATURANT': 'Denatüran',
+      'FUNCTION_DEODORANT': 'Koku giderici',
+      'FUNCTION_DEPILATORY': 'Tüy dökücü',
+      'FUNCTION_DETANGLING': 'Saç taramayı kolaylaştırır',
+      'FUNCTION_EMULSION_STABILISING': 'Emülsiyonu dengeler',
+      'FUNCTION_FILM_FORMING': 'Film oluşturucu',
+      'FUNCTION_FIRMING': 'Sıkılaştırıcı',
+      'FUNCTION_FOAMING': 'Köpürtücü',
+      'FUNCTION_FOAM_BOOSTING': 'Köpüğü artırır',
+      'FUNCTION_GEL_FORMING': 'Jel oluşturucu',
+      'FUNCTION_HAIR_DYEING': 'Saç boyası',
+      'FUNCTION_HAIR_FIXING': 'Saç sabitleyici',
+      'FUNCTION_HAIR_WAVING_OR_STRAIGHTENING': 'Saç şekillendirici',
+      'FUNCTION_HYDROTROPE': 'Çözünürlüğü artırır',
+      'FUNCTION_KERATOLYTIC': 'Keratolitik',
+      'FUNCTION_MASKING': 'Koku maskeleyici',
+      'FUNCTION_NAIL_CONDITIONING': 'Tırnak bakımı',
+      'FUNCTION_OPACIFYING': 'Matlaştırıcı',
+      'FUNCTION_ORAL_CARE': 'Ağız bakımı',
+      'FUNCTION_OXIDISING': 'Oksitleyici',
+      'FUNCTION_PEARLESCENT': 'Sedef etkisi',
+      'FUNCTION_PLASTICISER': 'Esneklik kazandırır',
+      'FUNCTION_PROPELLANT': 'İtici gaz',
+      'FUNCTION_REDUCING': 'İndirgeyici',
+      'FUNCTION_REFATTING': 'Yağ takviyesi',
+      'FUNCTION_REFRESHING': 'Ferahlatıcı',
+      'FUNCTION_SKIN_PROTECTANT': 'Cilt koruyucu',
+      'FUNCTION_SKIN_PROTECTING': 'Cilt koruyucu',
+      'FUNCTION_SMOOTHING': 'Pürüzsüzleştirici',
+      'FUNCTION_STABILISING': 'Dengeleyici',
+      'FUNCTION_TANNING': 'Bronzlaştırıcı',
+      'FUNCTION_TONIC': 'Tonik',
+      'FUNCTION_UV_ABSORBER': 'UV emici',
+      'FUNCTION_UV_FILTER': 'UV filtresi',
       'SURFACTANT': 'Yüzey aktif madde',
       'CLEANSING': 'Temizleyici',
       'SKIN_CONDITIONING': 'Cilt kondisyonlama',
@@ -471,10 +730,48 @@ class IngredientDetails extends StatelessWidget {
                 title: Text(_tagLabel(tag.code)),
                 subtitle: Text(tag.explanation),
                 children: [
+                  if (tag.level != null)
+                    ListTile(
+                      title: Text(switch (tag.level) {
+                        'REGULATION' => 'Mevzuat kaydı',
+                        'EXPERT' => 'Uzman değerlendirmesi',
+                        'HARMONISED' => 'AB uyumlaştırılmış sınıflandırması',
+                        _ => 'Tanımlayıcı kayıt',
+                      }),
+                      subtitle: Text(
+                        'Kaynak sürümü: ${tag.release}\nKatalog güncellemesi: ${tag.updated}',
+                      ),
+                    ),
                   if (tag.useConditions.isNotEmpty)
                     ListTile(title: Text(tag.useConditions)),
                   ListTile(
                     title: Text(tag.sourceTitle),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.open_in_new),
+                      tooltip: 'Bilimsel kaynağı aç',
+                      onPressed: () async {
+                        final uri = Uri.tryParse(tag.sourceUrl);
+                        try {
+                          if (uri != null &&
+                              uri.scheme == 'https' &&
+                              uri.host.isNotEmpty &&
+                              await launchUrl(uri)) {
+                            return;
+                          }
+                        } catch (_) {
+                          /* The selectable link remains available. */
+                        }
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Bağlantı açılamadı. Adresi kopyalayabilirsin.',
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                    ),
                     subtitle: SelectableText(
                       '${tag.citation}\n${tag.sourceUrl}',
                     ),

@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:kozmetik_ui/main.dart';
 import 'package:kozmetik_ui/v2/analysis_api.dart';
 
+import 'package:kozmetik_ui/v2/workspace.dart' show ingredientSection;
 import 'analysis_api_test.dart' show reportFixture, responseFixture;
 
 Future<void> press(WidgetTester tester, String text) async {
@@ -20,6 +21,31 @@ Future<void> press(WidgetTester tester, String text) async {
 }
 
 void main() {
+  test(
+    'Extracts Turkish and English label sections but keeps unmarked lists',
+    () {
+      expect(
+        ingredientSection(
+          'Krem\nİÇİNDEKİLER: Aqua, Glycerin.\nKullanım: sürün',
+        ),
+        'Aqua, Glycerin',
+      );
+      expect(
+        ingredientSection(
+          'Brand\nIngredients\nWater, Parfum. Directions: apply',
+        ),
+        'Water, Parfum',
+      );
+      expect(ingredientSection('Aqua, CI 77491'), 'Aqua, CI 77491');
+    },
+  );
+  test('Unconfirmed OCR cannot inherit a green review', () {
+    final item =
+        (responseFixture()['items'] as List).first as Map<String, Object?>;
+    item['concern'] = 'LOW';
+    expect(AnalysisItem.fromJson(item).concern, Concern.unknown);
+  });
+
   testWidgets('Shows the score and reviewed tags on the results page', (
     tester,
   ) async {

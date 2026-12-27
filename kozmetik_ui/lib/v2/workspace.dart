@@ -9,12 +9,14 @@ import 'results.dart';
 
 typedef ScanLabel = Future<String?> Function(ImageSource source);
 
-const ivory = Color(0xFFF8F5EF);
-const sage = Color(0xFFD9E3D5);
-const forest = Color(0xFF345447);
-const rose = Color(0xFFDCC2B9);
-const charcoal = Color(0xFF252B28);
-const border = Color(0xFFB4BAB0);
+const lavender = Color(0xFFE2DAFF);
+const sun = Color(0xFFFFD849);
+const ivory = Color(0xFFFFF9ED);
+const sage = Color(0xFFD7EFCA);
+const forest = Color(0xFF174B38);
+const rose = Color(0xFFFFCFDA);
+const charcoal = Color(0xFF192F29);
+const border = Color(0xFFDADDD0);
 
 ThemeData workspaceTheme() {
   final scheme = ColorScheme.fromSeed(seedColor: forest).copyWith(
@@ -36,11 +38,11 @@ ThemeData workspaceTheme() {
     scaffoldBackgroundColor: ivory,
   );
   const buttonSize = Size(48, 52);
-  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
+  const shape = StadiumBorder();
   return base.copyWith(
     textTheme: base.textTheme.copyWith(
       headlineLarge: const TextStyle(
-        fontSize: 38,
+        fontSize: 44,
         fontWeight: FontWeight.w700,
         height: 1.12,
         letterSpacing: -1.4,
@@ -175,7 +177,7 @@ class Panel extends StatelessWidget {
     padding: EdgeInsets.all(padding),
     decoration: BoxDecoration(
       color: color,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(28),
       border: Border.all(color: color == forest ? forest : border),
     ),
     child: child,
@@ -254,14 +256,14 @@ class WorkspaceHome extends StatelessWidget {
     final canScan = kIsWeb || mobile;
     final manual = _EntryCard(
       icon: Icons.edit_note_outlined,
-      title: 'Manuel giriş',
+      title: 'Metin tarama',
       description: 'Etiketteki içerikleri yaz veya yapıştır.',
       button: 'İçerik gir',
       open: () => openScreen(context, LabelEditor(analyze: analyze)),
     );
     final camera = _EntryCard(
       icon: Icons.document_scanner_outlined,
-      title: 'Etiket tarama',
+      title: 'Görsel tarama',
       description: kIsWeb
           ? 'İçerik listesinin fotoğrafını seç.'
           : mobile
@@ -281,32 +283,24 @@ class WorkspaceHome extends StatelessWidget {
       wide: true,
       home: true,
       children: [
-        Panel(
-          color: forest,
-          padding: 30,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  'İçerik listesini incele',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.headlineLarge!.copyWith(color: ivory),
-                ),
-              ),
-              const SizedBox(height: 14),
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: 540),
-                child: Text(
-                  'Kozmetik etiketindeki adları katalogla karşılaştır. Bulunan kayıtları, kaynaklarını ve kontrol gerektiren adları gör.',
-                  style: TextStyle(color: ivory, fontSize: 16, height: 1.55),
-                ),
-              ),
-            ],
+        const SizedBox(height: 10),
+        Text(
+          'İçinde ne var?',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.headlineLarge!.copyWith(
+            color: forest,
+            fontStyle: FontStyle.italic,
+            fontSize: MediaQuery.sizeOf(context).width < 560 ? 40 : 60,
+            letterSpacing: -2,
           ),
         ),
+        const SizedBox(height: 12),
+        Text(
+          'Bir etiket seç, bileşenleri ve bilimsel kaynaklarını keşfet.',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
+        const SizedBox(height: 10),
         const SizedBox(height: 24),
         LayoutBuilder(
           builder: (context, box) {
@@ -354,32 +348,148 @@ class _EntryCard extends StatelessWidget {
   final VoidCallback open;
 
   @override
-  Widget build(BuildContext context) => Panel(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ExcludeSemantics(
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: sage,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, color: forest),
+  Widget build(BuildContext context) {
+    final photo = icon == Icons.document_scanner_outlined;
+    return Material(
+      color: photo ? lavender : rose,
+      borderRadius: BorderRadius.circular(36),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: open,
+        excludeFromSemantics: true,
+        canRequestFocus: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          child: Column(
+            children: [
+              SizedBox(
+                height: MediaQuery.sizeOf(context).width < 650 ? 108 : 170,
+                width: 260,
+                child: CustomPaint(painter: _Garden(photo)),
+              ),
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(description, textAlign: TextAlign.center),
+              const SizedBox(height: 20),
+              FilledButton.icon(
+                onPressed: open,
+                icon: Icon(icon),
+                label: Text(button),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 16),
-        Semantics(
-          header: true,
-          child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+      ),
+    );
+  }
+}
+
+// Draw the label and camera as small botanical still lifes at any pixel density.
+class _Garden extends CustomPainter {
+  const _Garden(this.photo);
+  final bool photo;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.height / 170;
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.scale(scale);
+    final paint = Paint()..strokeCap = StrokeCap.round;
+    void oval(double x, double y, double w, double h, Color color) {
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset(x, y), width: w, height: h),
+        paint..color = color,
+      );
+    }
+
+    void box(
+      double x,
+      double y,
+      double w,
+      double h,
+      double radius,
+      Color color,
+    ) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(x, y, w, h),
+          Radius.circular(radius),
         ),
-        const SizedBox(height: 8),
-        Text(description),
-        const SizedBox(height: 14),
-        OutlinedButton(onPressed: open, child: Text(button)),
-      ],
-    ),
-  );
+        paint..color = color,
+      );
+    }
+
+    void flower(double x, double y, double factor, Color petals) {
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.scale(factor);
+      for (int i = 0; i < 8; i++) {
+        oval(0, -17, 16, 28, petals);
+        canvas.rotate(0.785398);
+      }
+      oval(0, 0, 24, 24, sun);
+      oval(-4, -1, 2, 5, forest);
+      oval(4, -1, 2, 5, forest);
+      canvas.restore();
+    }
+
+    oval(0, 58, 182, 14, forest.withValues(alpha: 0.13));
+    for (final side in [-1.0, 1.0]) {
+      canvas.save();
+      canvas.translate(side * 44, 40);
+      canvas.rotate(side * 0.73);
+      box(-2, -88, 4, 88, 2, forest);
+      for (int i = 0; i < 3; i++) {
+        canvas.translate(0, -24);
+        for (final sign in [-1.0, 1.0]) {
+          canvas.save();
+          canvas.rotate(sign * 0.92);
+          oval(0, -20, 18, 46, i == 1 ? const Color(0xff529758) : forest);
+          canvas.restore();
+        }
+      }
+      canvas.restore();
+    }
+    canvas.save();
+    canvas.rotate(photo ? 0.1 : -0.13);
+    if (photo) {
+      box(-35, -46, 52, 30, 8, forest);
+      box(31, -40, 18, 20, 5, rose);
+      box(-68, -32, 136, 86, 20, forest);
+      box(-65, -29, 130, 80, 18, sun);
+      box(-55, -18, 23, 12, 4, ivory);
+      oval(9, 10, 76, 76, forest);
+      oval(9, 10, 64, 64, ivory);
+      oval(9, 10, 52, 52, forest);
+      oval(1, 1, 14, 14, ivory);
+      oval(15, 17, 8, 8, lavender);
+    } else {
+      box(-51, -54, 100, 111, 12, forest);
+      box(-48, -51, 94, 105, 10, ivory);
+      box(-32, -33, 38, 12, 6, sun);
+      for (int i = 0; i < 4; i++) {
+        box(-32, -10 + i * 14, i == 3 ? 34 : 60, 4, 2, forest);
+      }
+      canvas.rotate(0.65);
+      box(25, -73, 16, 96, 6, forest);
+      box(28, -70, 10, 88, 5, sun);
+      box(28, -72, 10, 16, 4, rose);
+      oval(33, 24, 7, 14, forest);
+    }
+    canvas.restore();
+    flower(-70, 30, 0.88, photo ? rose : lavender);
+    flower(68, -36, 0.68, ivory);
+    flower(-59, -52, 0.42, ivory);
+  }
+
+  @override
+  bool shouldRepaint(_Garden old) => old.photo != photo;
 }
 
 class ScanScreen extends StatefulWidget {
@@ -394,6 +504,8 @@ class ScanScreen extends StatefulWidget {
 class _ScanScreenState extends State<ScanScreen> {
   bool _reading = false;
   String? _message;
+  int _turns = 0;
+  bool _crop = false;
 
   Future<void> _read(ImageSource source) async {
     if (_reading) return;
@@ -402,7 +514,15 @@ class _ScanScreenState extends State<ScanScreen> {
       _message = null;
     });
     try {
-      final text = await widget.scan!(source);
+      int? confidence;
+      final text = kIsWeb && widget.scan == readLabelImage
+          ? await readLabelImage(
+              source,
+              turns: _turns,
+              inset: _crop ? 0.12 : 0,
+              onConfidence: (v) => confidence = v,
+            )
+          : await widget.scan!(source);
       if (!mounted || text == null) return;
       if (text.trim().isEmpty) {
         setState(
@@ -416,7 +536,9 @@ class _ScanScreenState extends State<ScanScreen> {
         context,
         LabelEditor(
           analyze: widget.analyze,
-          initialText: text,
+          initialText: ingredientSection(text),
+          raw: text,
+          confidence: confidence,
           fromPhoto: true,
         ),
       );
@@ -461,6 +583,29 @@ class _ScanScreenState extends State<ScanScreen> {
         const SizedBox(height: 14),
       ],
       if (_reading) const _Progress('Fotoğraf işleniyor…'),
+      if (kIsWeb) ...[
+        DropdownButtonFormField<int>(
+          initialValue: _turns,
+          decoration: const InputDecoration(labelText: 'Saat yönünde döndür'),
+          items: [
+            for (var i = 0; i < 4; i++)
+              DropdownMenuItem(
+                value: i,
+                child: Text(i == 0 ? 'Otomatik eğim düzeltme' : '${i * 90}°'),
+              ),
+          ],
+          onChanged: _reading ? null : (v) => setState(() => _turns = v ?? 0),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Merkezdeki etiketi kırp'),
+          subtitle: const Text(
+            'Her kenardan %12 keser. Yazılar kenara yakınsa kapalı tut.',
+          ),
+          value: _crop,
+          onChanged: _reading ? null : (v) => setState(() => _crop = v),
+        ),
+      ],
       if (widget.scan != null) ...[
         if (!kIsWeb) ...[
           FilledButton.icon(
@@ -486,15 +631,36 @@ class _ScanScreenState extends State<ScanScreen> {
   );
 }
 
+String ingredientSection(String text) {
+  final start = RegExp(
+    r'(?:^|[\s:])(?:[i1lİ]ngred[i1lİ]ents?|[iİ][çc][iİ]ndek[iİ]ler|bileşenler|composition|inci)[ \t]*(?:[:：]|\r?\n| - )\s*',
+    caseSensitive: false,
+  ).firstMatch(text);
+  final body = text.substring(start?.end ?? 0);
+  final end = RegExp(
+    r'(?:^|[\r\n.;]|[ \t]+(?=[a-zA-ZçğıöşüÇĞİÖŞÜ ]{3,24}[:：]))[ \t]*(?:directions|how to use|usage|warnings?|caution|kullan[ıiI]m|uyarılar?|adres|address|manufacturer|manufactured by|distributed by|üretici|made in|www\.|https?://|net wt|net miktar|benefits|faydaları|dermatologically tested|for external use)\b',
+    caseSensitive: false,
+  ).firstMatch(body);
+  final section = body
+      .substring(0, end?.start)
+      .trim()
+      .replaceFirst(RegExp(r'\.$'), '');
+  return section.isEmpty ? text : section;
+}
+
 class LabelEditor extends StatefulWidget {
   const LabelEditor({
     super.key,
     required this.analyze,
     this.initialText = '',
+    this.raw,
+    this.confidence,
     this.fromPhoto = false,
   });
   final AnalyzeLabel analyze;
   final String initialText;
+  final String? raw;
+  final int? confidence;
   final bool fromPhoto;
 
   @override
@@ -541,7 +707,12 @@ class _LabelEditorState extends State<LabelEditor> {
     setState(() => _loading = false);
     final changed = await openScreen<String>(
       context,
-      ResultsScreen(report: report, original: sent),
+      ResultsScreen(
+        report: report,
+        original: sent,
+        confidence: widget.confidence,
+        fromPhoto: widget.fromPhoto,
+      ),
     );
     if (!mounted || changed == null || changed == sent) return;
     _text.text = changed;
@@ -559,6 +730,13 @@ class _LabelEditorState extends State<LabelEditor> {
             : 'İçerikleri etikette gördüğün sırayla yaz. Adları virgül, noktalı virgül veya satır sonu ile ayır.',
       ),
       const SizedBox(height: 20),
+      if (widget.confidence case final c?)
+        Text('Fotoğrafın OCR güveni: %$c · Yazımı kontrol et.'),
+      if (widget.raw != null && widget.raw != widget.initialText)
+        TextButton(
+          onPressed: _loading ? null : () => _text.text = widget.raw!,
+          child: const Text('Ham OCR metnini geri getir'),
+        ),
       if (_updated) ...[
         const StatusPanel(
           text:
@@ -685,7 +863,7 @@ class AboutScreen extends StatelessWidget {
       Panel(
         child: Text(
           'Analiz sırasında etiket metni sunucuya gönderilir. Kameradan veya galeriden seçilen fotoğraf cihazda işlenir. '
-          'Analiz servisi etiket metnini kaydetmez. Web’de manuel giriş kullanılır.',
+          'Analiz servisi etiket metnini kaydetmez. Web’de fotoğrafı seçebilir veya metni elle girebilirsin.',
         ),
       ),
     ],

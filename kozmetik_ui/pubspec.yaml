@@ -57,6 +57,7 @@ dependencies:
   # Şimdilik Provider yerine Riverpod ekleyelim, daha modern ve güçlüdür.
   flutter_riverpod: ^2.4.9
   image_picker: ^1.2.2
+  url_launcher: ^6.3.2
 
 
 dev_dependencies:

@@ -31,8 +31,12 @@ class IngredientTag {
       useConditions = json['useConditions'] as String,
       sourceTitle = json['sourceTitle'] as String,
       sourceUrl = json['sourceUrl'] as String,
+      level = json['evidenceLevel'] as String?,
+      updated = json['updatedOn'] as String?,
+      release = json['sourceRelease'] as String?,
       citation = json['citation'] as String;
 
+  final String? level, updated, release;
   final String code,
       explanation,
       useConditions,
@@ -106,6 +110,8 @@ class MatchCandidate {
   final double similarity;
 }
 
+enum Concern { high, caution, low, unknown }
+
 class AnalysisItem {
   const AnalysisItem({
     required this.fragments,
@@ -116,9 +122,23 @@ class AnalysisItem {
     required this.candidates,
     required this.sensitivityMatch,
     this.assessment,
+    this.concern = Concern.unknown,
+    this.hasReview = false,
   });
 
   factory AnalysisItem.fromJson(Map<String, dynamic> json) => AnalysisItem(
+    hasReview: json.containsKey('concern'),
+    concern:
+        json['ingredient'] == null ||
+            json['assessment'] == null ||
+            json['uncertainty'] != 'NONE'
+        ? Concern.unknown
+        : switch (json['concern']) {
+            'HIGH' => Concern.high,
+            'CAUTION' => Concern.caution,
+            'LOW' => Concern.low,
+            _ => Concern.unknown,
+          },
     fragments: (json['fragments'] as List).cast<String>().toList(
       growable: false,
     ),
@@ -152,6 +172,8 @@ class AnalysisItem {
     },
   );
 
+  final bool hasReview;
+  final Concern concern;
   final List<String> fragments;
   final MatchMethod method;
   final double? similarity;
@@ -213,7 +235,7 @@ class AnalysisReport {
     }.toList()..sort((a, b) => b.length.compareTo(a.length));
     final fragments = item.fragments.toSet();
     final header = RegExp(
-      r'^\s*(?:(?:ingredients?|içindekiler|bileşenler|composition|inci)\s*[:：]\s*)?',
+      r'^\s*(?:(?:[i1lİ]ngred[i1lİ]ents?|[iİ][çc][iİ]ndek[iİ]ler|bileşenler|composition|inci)[ \t]*(?:[:：]|\r?\n| - )\s*)?',
       caseSensitive: false,
       unicode: true,
     );

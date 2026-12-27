@@ -1,7 +1,12 @@
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image_picker/image_picker.dart';
 
-Future<String?> readLabelImage(ImageSource source) async {
+Future<String?> readLabelImage(
+  ImageSource source, {
+  int turns = 0,
+  double inset = 0,
+  void Function(int)? onConfidence,
+}) async {
   final image = await ImagePicker().pickImage(
     source: source,
     maxWidth: 3200,
