@@ -1,4 +1,15 @@
-# Cosmetic Analysis 2.0 yol haritası
+# Cosmetic Analysis 3.0 yol haritası
+
+## V3 — 27 Aralık 2026
+
+Mevcut geliştirme aşaması kapatıldı. Gerçek ambalaj ve cihaz kontrolleri sonraki değerlendirmeye bırakıldı.
+
+- Tamamlandı — Etiket bölümü ayırma, düzenleme ve öneri onayı. Web için merkez kırpma, döndürme ve OCR güveni.
+- Tamamlandı — V10 ile kanıt düzeyi ve kayıt tarihi, dört kategori, dağılım grafiği, filtreler ve kaynak bağlantıları.
+- Sırada — Gerçek ambalajlarda kullanıcı testi, mobil kamera doğrulaması ve işaretsiz reklam satırlarının ölçümü. Başlık veya sınır işareti yoksa metni kullanıcı kontrol eder.
+- Sırada — CLP ve kozmetik eklerinin güncellik kontrolü, koşullu düşük endişe kanıtlarının genişletilmesi. Eski puan API uyumluluğu için tutulur.
+
+## Cosmetic Analysis 2.0 yol haritası
 
 | Aşama | Kapsam | Tamamlanma ölçütü |
 |---|---|---|

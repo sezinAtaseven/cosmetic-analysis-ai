@@ -1,6 +1,23 @@
 # Değişiklik günlüğü
 
-## Yayımlanmamış
+## 3.0 — 27 Aralık 2026
+
+- İngilizce README proje geçmişi, gerçek Chrome görüntüleri, kurulum ve doğrulama adımlarıyla güncellendi.
+
+- Başlıktan önceki metin ve tanınan talimat bölümleri ayrılır. Harf sırası ve bazı OCR rakam hataları için öneriler onay bekler.
+- Web OCR merkez kırpma ve çeyrek tur döndürmeyi destekler. Genel OCR güveni ve yazım benzerliği ayrı gösterilir.
+- Flyway V10 kanıt düzeyini, yerel kayıt tarihini ve endişe kategorisini ekler. Gliserin ve Butylphenyl Methylpropional için kaynaklı kayıtlar eklendi.
+- Flutter giriş ve sonuç ekranları yenilendi. V3 sonuçlarında eski sayısal puan yerine renkli dağılım, açıklamalar, filtre ve bağlantılar kullanılır.
+
+- Sentetik Chrome ölçümünde altı koşulda tam okunan ad sayısı 21/36’dan 31/36’ya çıktı. Aynı görüntüler ayar için de kullanıldı. Beş hata CI/Cl karışıklığıydı. Gerçek ambalaj ve fiziksel mobil cihaz henüz ölçülmedi.
+
+### Yerel doğrulama
+
+- İzole PostgreSQL 17 ile Maven doğrulaması 27/27, Flutter 11/11 ve Chrome 4/4 geçti. Flutter analizinde değiştirilen modül ve testler temiz. Web derlemesinde CupertinoIcons yazı tipi uyarısı var.
+- İlk paketlemede çalışan V2 JAR dosyası kilitlendi. V2 paketi önceki commit üzerinden geri oluşturuldu. Sonrasında iki API de sağlık ve katalog sorgularına yanıt verdi.
+- Mobil görünüm Chrome’da 390 × 844 boyutunda denendi. Fiziksel cihaz ve gerçek ürün fotoğrafı bulunmadığından bu kontroller bekliyor.
+
+## V2
 
 - AB CLP Ek VI tehlike kanıtları tekil CAS ve EC kimlik eşleşmeleriyle bağlandı. Madde tehlike etiketleri görünür, bu kayıtlar tek başına ürün puanını değiştirmez.
 

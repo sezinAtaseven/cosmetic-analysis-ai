@@ -1,112 +1,148 @@
-# Cosmetic Analysis
+# Cosmetic Analysis 3.0
 
-Cosmetic Analysis reads cosmetic product labels and checks ingredients against a catalog. Android and iOS use Google ML Kit to read labels. The web app can read a photo with Tesseract.js. You can also type or paste text. Results depend on the scan and the catalog.
+Cosmetic Analysis helps people read cosmetic labels. Paste an ingredient list or open a photo, check the text, and explore the evidence for each ingredient. The interface is in Turkish. The current analysis flow works without an account.
 
-## Project status
+[Quick start](#quick-start-on-windows) · [Architecture](#architecture) · [Matching and evidence](#matching-and-evidence) · [Test results](#verified-results) · [Project history](#project-history)
 
-| Area | Available today | Planned for V2 |
-|---|---|---|
-| Backend | A Java 17 Spring Boot API with rule-based ingredient scoring | Improve the set of reviewed evidence |
-| Data | PostgreSQL and Flyway for Java, with the old catalog and 30,418 published EU glossary entries | Add reviewed ingredient aliases, descriptions, and evidence |
-| Client | Flutter Mobile and Flutter Web open photos and let you edit the scanned text | Measure accuracy on more real photos |
-| Analysis | Reviews label names, shows source-based tags, and gives a score from 0 to 5 when there is enough evidence | Review more ingredients and measure results on more labels |
+![V3 home screen in Chrome with text and photo entry options](docs/screenshots/v3-home.png)
 
-## V2 goal
+## Reading a result
 
-Take a photo of an ingredient list, read the text with OCR, and look up each ingredient in our own catalog. The app shows benefits, neutral functions, and concerns when it has reviewed evidence. The score is an average for unique ingredients with enough evidence. It is the app's own ingredient rating. It cannot tell you whether a product is safe.
+<img align="right" width="240" src="docs/screenshots/v3-mobile.png" alt="V3 results in a 390 by 844 Chrome viewport with four category filters">
 
-We use free tools and a rule-based scoring system. The EU catalog gives sources for many ingredient functions. When only part of a label can be scored, the app shows a partial score and the number of ingredients it could score. See the [product scope](docs/PRODUCT_SCOPE.md) and [catalog source notes](docs/DATABASE.md#toplu-kanıt-kaynakları).
+The screenshots come from the running Flutter Web app in Chrome. The narrow view shows a test list of five names. Four matched the catalog. Three had enough evidence for a color other than grey. This is why the two counts differ.
 
-EU fragrance allergen records include the label rules for products that stay on the skin and products that are rinsed off.
+| Color | Meaning in this app |
+| --- | --- |
+| Red | High concern. The current rules cover a documented ban or a selected H350 or H350i classification. |
+| Yellow | A reviewed concern needs attention. Check the conditions and the source. |
+| Green | A positive assessment applies to specific uses and concentrations. |
+| Grey | The name needs confirmation or the evidence is insufficient. |
 
-The app can display a substance hazard from the EU CLP list. A hazard label describes the substance. It does not give a risk rating for a finished product or change its score.
+Select a color to filter the list. Open an ingredient to see its tags, source, conditions and catalog date. A name can have several tags. The chart counts label names, so two names for the same substance can appear separately.
 
-## Start V2 on Windows
+**The colors describe ingredient evidence.** The app cannot determine the safety of a finished product from a list of names. Concentration, exposure and use matter. A catalog match alone never gives a green result.
 
-Install Java 17, PostgreSQL 17 (with its command-line tools), Flutter with Dart 3.10.8, and Python 3.12. Create the local `cosmetic_analysis` database and its `cosmetic_dev` login as described in the [database guide](docs/DATABASE.md).
+<br clear="right">
 
-Open PowerShell in the repository root and run:
+## Project history
+
+| Period | Milestone |
+| --- | --- |
+| May 23–24, 2026 | The first version combined a Flutter client, a Python FastAPI service, SQLite and JSON catalogs. It included accounts, profiles and analysis. The first project README followed. |
+| December 6, 2026 | The project prepared a clean V2 baseline, removed local data from version control and moved the legacy JWT key to the environment. The team documented the history cleanup and GitHub synchronization. |
+| December 6–7, 2026 | V2 introduced Java 17, Spring Boot, PostgreSQL, Flyway and the analysis API. Flutter gained a label editor, manual entry, mobile OCR and a Windows launcher. |
+| December 7, 2026 | V2 added the EU glossary, browser OCR, reviewed tags, multilingual aliases and rule-based scores. Later imports covered historical functions, fragrance labels and CLP hazards. |
+| December 27, 2026 | V3 added label section detection, image controls, spelling suggestions and evidence categories. The new interface shows coverage, filters and sources. The API still returns the V2 score for older clients. |
+
+The [change log](CHANGELOG.md) records individual changes. The [roadmap](ROADMAP.md) and [scope notes](docs/PRODUCT_SCOPE.md) explain how the project evolved. Some older guides describe V2 scoring.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Manual entry] --> D[Flutter label editor]
+    B[Web photo] --> C[Tesseract.js in the browser]
+    C --> D
+    M[Android or iOS photo] --> N[ML Kit on the device]
+    N --> D
+    D -->|Reviewed text over HTTP| E[Spring Boot analysis API]
+    E --> F[Parser and INCI matcher]
+    F --> G[Evidence rules]
+    H[(PostgreSQL)] --> F
+    H --> G
+    I[Flyway migrations and catalog imports] --> H
+    G --> J[Flutter results and source links]
+    J -->|Confirm a spelling suggestion| D
+```
+
+| Location | Responsibility |
+| --- | --- |
+| [kozmetik_ui](kozmetik_ui/) | Flutter and Dart client. The active screens remain in [lib/v2](kozmetik_ui/lib/v2/). The web photo pipeline is in [label_ocr.js](kozmetik_ui/web/label_ocr.js). |
+| [backend-java](backend-java/) | Java 17, Spring Boot 4.2.0, Maven Wrapper, Spring Data JPA and JDBC. The API reads catalog and evidence records from PostgreSQL. |
+| [Migrations](backend-java/src/main/resources/db/migration/) | Flyway V1–V10 manage the schema, evidence, source releases and review metadata. |
+| [backend/data](backend/data/) and [tools](tools/) | Legacy catalog input and scripts for preparing EU source data. |
+| [backend](backend/) | Historical Python API. V3 runs independently of this service. |
+| [tests/browser](tests/browser/) | Playwright tests in Chrome against a running Flutter app and Java API. |
+
+The photo stays in the browser or on the mobile device. The web app downloads OCR engine files and language data. When you submit the editor, the app sends text to the configured API. The analysis endpoint does not save the submitted label or sensitivity names.
+
+## Matching and evidence
+
+1. **Prepare the photo.** Web OCR accepts files up to 20 MB. Optional controls rotate the image in quarter turns or crop 12% from each edge. The browser scales the image, adds a margin and converts it to grey. It uses global contrast for even light and a local brightness average for shadows or low contrast. Tesseract.js uses English recognition and automatic tilt correction. Mobile uses the Latin text recognizer in ML Kit.
+2. **Find the list.** The editor looks for headings such as *Ingredients* and *İçindekiler*. It stops at common directions, warnings or address markers. You can restore the raw OCR text. The server also checks section boundaries and preserves brackets, numeric names and known names with commas.
+3. **Match names.** The server normalizes Unicode, spacing and punctuation. It checks exact INCI names and aliases first. For names of at least five characters, it compares edits, including swaps of adjacent letters. It allows one edit, or two for names of at least 12 characters. It returns up to three candidates with at least 80% similarity. Numeric identifiers have an extra digit check.
+4. **Confirm uncertain matches.** OCR confidence estimates the quality of the original reading. Spelling similarity measures how close a name is to a catalog entry. Neither confirms a suggestion. Selecting a candidate returns you to the editor for another review.
+5. **Read reviewed evidence.** The API combines source records and selects the highest concern in the order red, yellow, green, grey. It stores the evidence type, level, conditions, citation, source release and local record date. A catalog update date may differ from the publication date.
+
+V2 assigned weights to eligible tags, limited ingredient scores to 0–5 and averaged the scored ingredients by identity. Missing scores were excluded. V3 keeps those fields for compatibility. Its main results screen shows evidence coverage instead of a product score.
+
+### Catalog and sources
+
+The verified local catalog held **30,423 ingredient records**. The EU glossary contributed **30,418 source entries**. The sets overlap. Only a subset has reviewed safety evidence.
+
+- [EU glossary 2025/1175](https://eur-lex.europa.eu/eli/dec_impl/2025/1175/oj/eng) and [CosIng](https://single-market-economy.ec.europa.eu/sectors/cosmetics/cosmetic-ingredient-database_en) explain ingredient names. A listing alone does not establish approval.
+- [Decision 2006/257/EC](https://eur-lex.europa.eu/eli/dec/2006/257/oj/eng) provides historical functions and identifiers. The [database guide](docs/DATABASE.md) covers imports, matching and reuse terms.
+- [EU fragrance rules](https://eur-lex.europa.eu/eli/reg/2023/1545/oj/eng), [CLP Annex VI](https://eur-lex.europa.eu/eli/reg/2008/1272/2025-09-01/eng) and [ECHA guidance](https://echa.europa.eu/documents/10162/2324906/clp_labelling_en.pdf/89628d94-573a-4024-86cc-0b4052a74d65) support selected labels and hazard codes. The CLP snapshot dates from September 1, 2025.
+- Examples include the [SCCS opinion on genistein and daidzein](https://health.ec.europa.eu/publications/genistein-and-daidzein_en), the [glycerin safety review](https://pubmed.ncbi.nlm.nih.gov/31840548/) and [EU Regulation 2021/1902](https://eur-lex.europa.eu/eli/reg/2021/1902/oj/eng).
+
+## Quick start on Windows
+
+Install Git, JDK 17, PostgreSQL 17 with command-line tools, Flutter 3.38.9 with Dart 3.10.8 and Python 3.12. The launcher uses Python to serve the Flutter Web build. The first build needs network access for dependencies.
+
+```powershell
+git clone https://github.com/sezinAtaseven/cosmetic-analysis-ai.git
+cd cosmetic-analysis-ai
+flutter doctor
+```
+
+For a new installation, open `psql` as a PostgreSQL administrator. Create the local role and database once. The password prompt keeps the password out of the command text.
+
+```sql
+CREATE ROLE cosmetic_dev LOGIN;
+\password cosmetic_dev
+CREATE DATABASE cosmetic_analysis OWNER cosmetic_dev;
+```
+
+If you already have a database, back it up before applying migrations. To keep V2 unchanged, use a separate database and the manual steps below. The launcher targets `cosmetic_analysis` and can reuse running services and old builds.
+
+From the repository root, run the following command in PowerShell.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start-dev.ps1
 ```
 
-This command sets the execution policy for the new PowerShell process only. On the first run, enter the PostgreSQL password at the hidden prompt. After a successful database login, the script saves an encrypted Windows credential in the ignored `.env.dev.credential` file. Only the same Windows account on the same computer can use it. Run with `-UpdateCredential` after changing the database password. You can also set `DB_USERNAME` and `DB_PASSWORD` in the current PowerShell session to use them without saving them.
+The launcher checks PostgreSQL on port 5432, imports missing catalog data, starts the API and serves Flutter Web. It checks health, the browser origin and an Aqua analysis. Open [the local app](http://localhost:7357). The API listens on port 8080.
 
-The script starts PostgreSQL if needed and loads the old catalog and EU glossary when they are missing. It starts the API and serves Flutter Web from the local build. It checks the API health, browser origin, and a sample analysis before opening `http://localhost:7357`. A compatible service that is already running can continue to run. An unrelated service on either port must be resolved before the app can use that port.
+On the first run, enter the database password at the hidden prompt. Windows saves an encrypted credential in the ignored file `.env.dev.credential`. Use `-UpdateCredential` after a password change or `-NoBrowser` to skip opening the browser. For other PostgreSQL installations, set `-PostgresService` and `-PostgresBin`.
 
-The API uses port `8080` and PostgreSQL uses port `5432`. Keep the web address as `http://localhost:7357` so it matches the allowed origin. For a different PostgreSQL installation, pass `-PostgresService` and `-PostgresBin`. Pass `-NoBrowser` to run the startup checks without opening a browser. Launcher logs are under `backend-java/target`.
+## Manual setup and branch changes
 
-The launcher reuses existing build files. After changing the Java or Flutter source, use the build commands below to refresh those files before starting the updated services. Use a separate database for the Java tests.
+Stop older services that use the same ports. Rebuild both apps when switching versions. The examples below use a separate development database called `cosmetic_v3`. Create it first with the same owner as above. See [.env.example](.env.example) for configuration names.
 
-## Run the V2 Java backend
+### Java and PostgreSQL
 
-Install a Java 17 JDK and PostgreSQL. The Maven Wrapper downloads Maven and the project dependencies on the first run.
-
-Create an empty PostgreSQL database and a login role that owns it. For tests, use a separate empty database and a dedicated role. See the [database guide](docs/DATABASE.md) for setup details.
-
-Set these variables in the shell that starts the app or runs the tests.
-
-| Variable | Value |
-|---|---|
-| `DB_URL` | JDBC URL for the selected database, such as `jdbc:postgresql://127.0.0.1:5432/cosmetic_analysis` |
-| `DB_USERNAME` | PostgreSQL login role |
-| `DB_PASSWORD` | Password for that role |
-| `SERVER_ADDRESS` | Optional. Defaults to `127.0.0.1`. |
-| `SERVER_PORT` | Optional. Defaults to `8080`. |
-| `ANALYSIS_WEB_ORIGIN` | Exact web app origin, such as `http://localhost:7357`. Leave it empty when both apps use the same origin. |
-
-The [environment example](.env.example) lists the variable names. Set the password through your shell or a secret manager. Spring Boot reads the process environment. It does not load the example file.
-
-Run the build and tests from the repository root. Point `DB_URL` to your test database for this step.
+In a new PowerShell terminal at the repository root, run these commands. Use a dedicated local role. The password stays in the process environment.
 
 ```powershell
-cd backend-java
-.\mvnw.cmd clean verify
-```
-
-To start the app, point the database variables to your development database and run the following command in `backend-java`.
-
-```powershell
-.\mvnw.cmd spring-boot:run
-```
-
-On Linux and macOS, use `./mvnw` in both commands. Flyway applies the schema on startup. Open `http://127.0.0.1:8080/api/health` to check that the HTTP server is running. It returns HTTP 200 and `{"status":"UP"}`.
-
-## Load the catalog and try ingredient analysis
-
-Build the Java backend with `clean verify` using the test database. Then switch the database variables to your development database and run this command from `backend-java`.
-
-```powershell
-java -jar target/backend-java-0.1.0-SNAPSHOT.jar --spring.main.web-application-type=none --catalog.import.enabled=true --catalog.import.directory=../backend/data
-```
-
-The import keeps existing records and reports ingredient names it could not match. The old catalog is marked as unverified. The import leaves out the old scores and safety claims.
-
-After the old catalog, load the bundled EU list of label names. The import can run again without adding duplicate records. The list helps the app match names. See the [catalog source and reuse notes](docs/DATABASE.md#resmî-ab-sözlüğü).
-
-```powershell
-java -jar target/backend-java-0.1.0-SNAPSHOT.jar --spring.main.web-application-type=none --catalog.glossary.enabled=true
-```
-
-Start the Java API and send a JSON request to `POST /api/v1/analysis`.
-
-```powershell
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8080/api/v1/analysis -ContentType 'application/json' -Body '{"text":"Aqua, Glycerln, Unknown XYZ"}'
-```
-
-The response shows matches, names that need review, and unmatched names. It also lists the source and its review status. A spelling suggestion needs your confirmation. The API gives no product safety score and does not store label text or sensitivity names. See the [analysis guide](docs/ANALYSIS_ENGINE.md) for the full request and response format.
-
-## Open the Flutter app
-
-Use a Flutter SDK with Dart 3.10.8, such as Flutter 3.38.9. Set `ANALYSIS_WEB_ORIGIN` before starting the Java API in PowerShell.
-
-```powershell
+$login = Get-Credential -UserName cosmetic_dev -Message 'Local PostgreSQL'
+$env:DB_USERNAME = $login.UserName
+$env:DB_PASSWORD = $login.GetNetworkCredential().Password
+$env:DB_URL = 'jdbc:postgresql://127.0.0.1:5432/cosmetic_v3'
 $env:ANALYSIS_WEB_ORIGIN = 'http://localhost:7357'
-.\mvnw.cmd spring-boot:run
+cd backend-java
+.\mvnw.cmd -DskipTests package
+$jar = 'target/backend-java-0.1.0-SNAPSHOT.jar'
+java -jar $jar --spring.main.web-application-type=none --catalog.import.enabled=true --catalog.import.directory=../backend/data
+java -jar $jar --spring.main.web-application-type=none --catalog.glossary.enabled=true
+java -jar $jar
 ```
 
-From the repository root, open a second terminal and run the web app.
+The first launch applies Flyway migrations. The legacy import keeps existing records and marks legacy data as unverified. The glossary import can run again without duplicating entries. On Linux and macOS use `./mvnw` and set the same environment variables in your shell. The default bind address is `127.0.0.1`. Use `SERVER_ADDRESS` and `SERVER_PORT` to change it.
+
+### Flutter Web
+
+In a second terminal at the repository root, run the following commands.
 
 ```powershell
 cd kozmetik_ui
@@ -114,34 +150,79 @@ flutter pub get
 flutter run -d chrome --web-hostname localhost --web-port 7357 --dart-define=ANALYSIS_API_URL=http://localhost:8080
 ```
 
-Choose **İçerik gir** for manual entry or **Tarama seçenekleri** to open a photo. Web OCR downloads free engine files and runs in the browser. The photo stays in the browser. Check the text before sending it for analysis. Use a sharp, well-lit photo cropped to the ingredient list. The app uses the catalog in the database connected to Java. Test imports only affect the test database.
+Keep the browser origin identical to `ANALYSIS_WEB_ORIGIN`. To refresh the files used by the Windows launcher, run `flutter build web --release --dart-define=ANALYSIS_API_URL=http://localhost:8080` from the same directory.
 
-Use a separate test database for the browser suite. With a test web app and API running, set `ANALYSIS_TEST_WEB_URL` to the test app address. Run `npm ci` and `npm test` in `tests/browser` to check manual entry and photo scanning in Chrome. Maven also runs the Cucumber scoring scenarios.
-
-Use `flutter devices` to find a mobile target. Start it with `flutter run -d <device> --dart-define=ANALYSIS_API_URL=<api-url>`. Use an API address the device can reach. Android needs the Android SDK and JDK 17. iOS needs macOS and Xcode. To run the checks, use `flutter analyze`, `flutter test`, and `flutter build web --release`.
-
-See the [UI and accessibility guide](docs/UI_UX.md) for the screen flows and current device test limits.
-
-## Run the legacy Python API
-
-Use Python 3.12 to run the legacy API.
-
-From the repository root, start the Python API in PowerShell.
+### API checks
 
 ```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-$env:JWT_SECRET_KEY = (& .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))")
-.\.venv\Scripts\python.exe -m uvicorn main:app
+Invoke-RestMethod http://127.0.0.1:8080/api/health
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8080/api/v1/analysis -ContentType 'application/json' -Body '{"text":"Aqua, Glycer1n, Genistein"}'
 ```
 
-This command creates a fresh signing key for the current session. The API needs a key of at least 32 UTF-8 bytes. Store a key securely if tokens need to work across restarts. Open `http://127.0.0.1:8000/docs` for the API docs. The API uses SQLite in its working directory.
+Health should return `{"status":"UP"}`. The second request checks catalog access. Look for `EXACT` on Aqua and a suggestion for Glycer1n. The API accepts up to 10,000 characters and 100 parsed fragments. The optional `sensitivities` field accepts up to 20 names. See the [analysis guide](docs/ANALYSIS_ENGINE.md) for the base contract.
 
-A Pydantic v2 issue can break scan history when it contains records. See the [technical review](docs/TECHNICAL_AUDIT.md) for details.
+## Verified results
 
-## Roadmap and deployment
+Local checks on December 27, 2026 used Windows, PostgreSQL 17 and real Chrome. The Java tests used an isolated database. The browser suite used a separate populated instance.
 
-The [roadmap](ROADMAP.md) lists the next steps. Planned options include Cloudflare Pages for Flutter Web, Render for Spring Boot, Neon for PostgreSQL, and GitHub Actions for builds and deployment.
+| Check | Result | Scope |
+| --- | --- | --- |
+| Maven clean verify | 27 passed, 0 skipped | JUnit, Cucumber, matching, migrations, repositories and API integration |
+| Flutter analysis | No issues | Active client code in `lib/v2` and tests |
+| Flutter tests | 11 passed | API parsing, editing, confirmation, error states and accessibility |
+| Chrome with Playwright | 4 passed | Manual analysis, editable photo OCR, narrow layout, filtering, source controls and synthetic OCR |
+| Flutter Web release build | Passed with a font warning | The build reported a missing CupertinoIcons font. The tested screens rendered in Chrome. |
 
-See the [architecture](docs/ARCHITECTURE.md), [database guide](docs/DATABASE.md), [changelog](CHANGELOG.md), and [development rules](AGENTS.md) for more details.
+### Repeat the checks
+
+Use a separate empty database and role for Maven. In a fresh terminal, set `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` for that test database only. Never point these tests at a database with user data. Run each block from the repository root.
+
+```powershell
+cd backend-java
+.\mvnw.cmd clean verify
+```
+
+```powershell
+cd kozmetik_ui
+flutter pub get
+flutter analyze lib/v2 test
+flutter test
+```
+
+For the browser suite, install Node.js, npm and Chrome. Start a separate API with the catalog loaded and a web build that points to it. Set the test URL to that running app. The example uses the preview port from the verified run.
+
+```powershell
+cd tests/browser
+npm ci
+$env:ANALYSIS_TEST_WEB_URL = 'http://localhost:7358'
+npm test
+```
+
+### Synthetic OCR benchmark
+
+The [browser test](tests/browser/analysis.spec.js) draws the same six names under six conditions. It checks whole tokens after normalizing case and whitespace. A suggested correction does not count as an exact reading.
+
+| Chrome canvas condition | Exact names |
+| --- | ---: |
+| Clear | 5/6 |
+| Blur, 2.4 px | 6/6 |
+| Uneven light | 5/6 |
+| Tilt, −6° | 5/6 |
+| Low contrast | 5/6 |
+| Quarter turn with center crop | 5/6 |
+| **Total** | **31/36 (86.1%)** |
+
+The first global contrast run found 21 of 36 names (58.3%). The final run missed the same name five times. It read the capital I in `CI 77491` as a lowercase L. The API suggested the correct name and required confirmation.
+
+**These are synthetic images.** The same cases helped tune the algorithm. This small regression check cannot estimate accuracy on real packaging. A high OCR confidence value can still accompany incorrect text.
+
+## Limits and future checks
+
+- Real product photos, curved containers, glare and worn labels still need testing. The mobile screenshot is a Chrome viewport. Physical Android and iOS devices were outside this test run.
+- Missing headings and unmarked advertising can confuse the parser. Review the text before submitting it.
+- Evidence coverage is incomplete. Source snapshots can become outdated. Future reviews should check new regulations and more ingredients.
+- The legacy FastAPI service was outside the V3 test run. Its scan history has a [known compatibility issue](docs/TECHNICAL_AUDIT.md).
+
+## Repository hygiene
+
+Keep local databases, credentials, exports, logs and test reports out of Git. The legacy API requires an environment-provided `JWT_SECRET_KEY`. The Java analysis flow does not need that key. See [development rules](AGENTS.md), [architecture notes](docs/ARCHITECTURE.md) and the [UI guide](docs/UI_UX.md).

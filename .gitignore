@@ -68,3 +68,16 @@ out/
 /tests/browser/node_modules/
 /tests/browser/test-results/
 /tests/browser/playwright-report/
+/tests/browser/blob-report/
+/tests/browser/.playwright/
+
+# Local database exports, credentials and temporary files
+*.dump
+*.backup
+*.sql.gz
+*.credential
+*.pfx
+*.p8
+*.bak
+*.tmp
+*.swp
